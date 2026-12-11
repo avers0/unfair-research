@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unfair research</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+.home h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.home h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.home{display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
+.lead{color:var(--color-fg-muted);max-width:72ch;margin:var(--cds-gap-xs) 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--cds-gap-lg)}
+.card{display:block;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);color:inherit;text-decoration:none}
+.card:hover,.card:focus-visible{border-color:var(--color-fg-muted)}
+.card b{display:block;font-size:var(--cds-font-size-heading);margin-bottom:var(--cds-gap-xs)}
+.card span{color:var(--color-fg-muted)}
+.box{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);overflow-x:auto}
+.note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);max-width:80ch;margin:0 0 var(--cds-gap-md)}
+.ui-t{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption)}
+.ui-t th{text-align:left;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line)}
+.ui-t td{padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.ui-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ui-t a{color:inherit}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="topnav"><a href="index.html" aria-current="page">Home</a><a href="research.html">Research dashboard</a><a href="map.html">Creator map</a><a href="#data">Data</a></nav>
+<main class="home">
+<header>
+<h1>Unfair: where its X growth tricks come from</h1>
+<p class="lead">Research on Unfair (unfair.so), a startup that pays people to post about other startups on X. Who runs it, which crypto marketing tricks it reused, and how its creators are connected. Built from public X posts and profiles collected in December 2026. Everything here is open: the two interactive pages and every data file behind them.</p>
+</header>
+<section class="cards">
+<a class="card" href="research.html"><b>Research dashboard →</b><span>Revenue and payouts, the crypto launch playbook side by side with Unfair's moves, every trick, who boosts whom, top posts, and the alt-account check.</span></a>
+<a class="card" href="map.html"><b>Creator map →</b><span>One big network of every creator: who interacts with whom, how directly they're connected, and which industry each comes from.</span></a>
+</section>
+<p class="note"><strong>Note:</strong> the "Does Ted run other accounts?" section and its data files hold unconfirmed guesses made from public data. None of them is confirmed by Ted or Unfair.</p>
+<section class="box" id="data">
+<h2>Data behind the pages</h2>
+<p class="note">CSV files the two pages read. Open in Excel, Google Sheets or any tool.</p>
+<table class="ui-t"><thead><tr><th>File</th><th>What it holds</th><th>Rows</th><th>Size</th></tr></thead><tbody><tr><td><a href="data/people.csv" download>people.csv</a></td><td>Every X account profiled: group, role, followers, posting rate, sample sizes</td><td class="n">25</td><td class="n">5 KB</td></tr><tr><td><a href="data/playbook.csv" download>playbook.csv</a></td><td>Crypto launch steps vs. Unfair moves, with evidence links</td><td class="n">7</td><td class="n">3 KB</td></tr><tr><td><a href="data/tactics.csv" download>tactics.csv</a></td><td>Growth tricks tracked, where each started, post and account counts</td><td class="n">12</td><td class="n">4 KB</td></tr><tr><td><a href="data/tactic_examples.csv" download>tactic_examples.csv</a></td><td>Example posts for each trick</td><td class="n">60</td><td class="n">18 KB</td></tr><tr><td><a href="data/tactic_person.csv" download>tactic_person.csv</a></td><td>Trick counts per account</td><td class="n">110</td><td class="n">4 KB</td></tr><tr><td><a href="data/monthly.csv" download>monthly.csv</a></td><td>Posts per account per month (AI / crypto topic split)</td><td class="n">400</td><td class="n">10 KB</td></tr><tr><td><a href="data/lineage.csv" download>lineage.csv</a></td><td>@unfairintern posts per month by topic</td><td class="n">9</td><td class="n">1 KB</td></tr><tr><td><a href="data/edges.csv" download>edges.csv</a></td><td>Reply and mention counts between accounts</td><td class="n">300</td><td class="n">12 KB</td></tr><tr><td><a href="data/interaction_edges.csv" download>interaction_edges.csv</a></td><td>Every reply / repost / quote / mention edge</td><td class="n">5,509</td><td class="n">200 KB</td></tr><tr><td><a href="data/interaction_samples.csv" download>interaction_samples.csv</a></td><td>Example replies, reposts and quotes per account</td><td class="n">400</td><td class="n">94 KB</td></tr><tr><td><a href="data/interactions_summary.csv" download>interactions_summary.csv</a></td><td>Per-account mix of posts and top targets</td><td class="n">21</td><td class="n">10 KB</td></tr><tr><td><a href="data/pod_repliers.csv" download>pod_repliers.csv</a></td><td>Outside accounts that engage several tracked accounts</td><td class="n">60</td><td class="n">3 KB</td></tr><tr><td><a href="data/reply_styles.csv" download>reply_styles.csv</a></td><td>Reply styles per account</td><td class="n">20</td><td class="n">1 KB</td></tr><tr><td><a href="data/first_tweets.csv" download>first_tweets.csv</a></td><td>Earliest stored posts per account</td><td class="n">66</td><td class="n">13 KB</td></tr><tr><td><a href="data/top_tweets.csv" download>top_tweets.csv</a></td><td>Most-viewed posts per account</td><td class="n">108</td><td class="n">28 KB</td></tr><tr><td><a href="data/venn.csv" download>venn.csv</a></td><td>Circle overlaps for the Venn chart</td><td class="n">7</td><td class="n">2 KB</td></tr><tr><td><a href="data/circles.csv" download>circles.csv</a></td><td>Bubble chart groups</td><td class="n">55</td><td class="n">3 KB</td></tr><tr><td><a href="data/alt_candidates.csv" download>alt_candidates.csv</a></td><td>Possible Ted alt accounts with verdicts (unconfirmed guesses)</td><td class="n">11</td><td class="n">2 KB</td></tr><tr><td><a href="data/findings.csv" download>findings.csv</a></td><td>Main findings with sources</td><td class="n">16</td><td class="n">4 KB</td></tr><tr><td><a href="data/net_nodes.csv" download>net_nodes.csv</a></td><td>Creator map nodes: account, industry, size</td><td class="n">100</td><td class="n">9 KB</td></tr><tr><td><a href="data/net_links.csv" download>net_links.csv</a></td><td>Creator map links: interactions between creators</td><td class="n">352</td><td class="n">14 KB</td></tr><tr><td><a href="data/net_flows.csv" download>net_flows.csv</a></td><td>Industry-to-industry interaction flows</td><td class="n">43</td><td class="n">2 KB</td></tr><tr><td><a href="data/net_hops.csv" download>net_hops.csv</a></td><td>How many hops apart creators are</td><td class="n">3</td><td class="n">1 KB</td></tr></tbody></table>
+</section>
+<section class="box" id="raw">
+<h2>Full raw data</h2>
+<p class="note">Everything collected. research.db is a SQLite file (open with DB Browser for SQLite or <code>sqlite3</code>); the CSVs are full exports of its tables.</p>
+<table class="ui-t"><thead><tr><th>File</th><th>What it holds</th><th>Rows</th><th>Size</th></tr></thead><tbody><tr><td><a href="data/raw/research.db" download>research.db</a></td><td>Whole SQLite database (all tables)</td><td class="n">—</td><td class="n">8.2 MB</td></tr><tr><td><a href="data/raw/tweets.csv" download>tweets.csv</a></td><td>Every collected post, full text</td><td class="n">12,623</td><td class="n">3.7 MB</td></tr><tr><td><a href="data/raw/interactions.csv" download>interactions.csv</a></td><td>Every reply / repost / quote / mention, raw</td><td class="n">11,723</td><td class="n">3.0 MB</td></tr><tr><td><a href="data/raw/people.csv" download>people.csv</a></td><td>People table</td><td class="n">25</td><td class="n">5 KB</td></tr><tr><td><a href="data/raw/entities.csv" download>entities.csv</a></td><td>Companies, apps and projects referenced</td><td class="n">43</td><td class="n">2 KB</td></tr><tr><td><a href="data/raw/tactics.csv" download>tactics.csv</a></td><td>Tactics table</td><td class="n">12</td><td class="n">3 KB</td></tr><tr><td><a href="data/raw/tweet_tactics.csv" download>tweet_tactics.csv</a></td><td>Which post uses which trick</td><td class="n">3,645</td><td class="n">109 KB</td></tr><tr><td><a href="data/raw/findings.csv" download>findings.csv</a></td><td>Findings table</td><td class="n">16</td><td class="n">3 KB</td></tr><tr><td><a href="data/raw/ted_following_scored.csv" download>ted_following_scored.csv</a></td><td>All 2,250 accounts Ted follows, with alt-account scores (unconfirmed guesses)</td><td class="n">2,250</td><td class="n">260 KB</td></tr></tbody></table>
+</section>
+</main>
+<footer class="foot">Public X data, collected Dec 2026. Counts are samples unless stated; see each page's notes.</footer>
+</div>
+</body>
+</html>

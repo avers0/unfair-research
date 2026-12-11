@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unfair&#x27;s creator map</title>
+<link rel="stylesheet" href="assets/theme.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="assets/dash.js" data-base="data/"></script>
+</head>
+<body>
+<div class="page">
+<nav class="topnav"><a href="index.html">Home</a><a href="research.html">Research dashboard</a><a href="map.html" aria-current="page">Creator map</a><a href="index.html#data">Data</a></nav>
+<style>
+.cm{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.cm h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.cm h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.cm h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.cm-sub{color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 0;max-width:75ch;line-height:1.5}
+.cm-prose{max-width:75ch;line-height:1.55;margin:0}
+.cm-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md);max-width:80ch}
+.cm-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.cm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.cm-big{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;display:block;min-height:1.2em}
+.cm-lab{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--cds-gap-lg)}
+.cm-chart{position:relative;min-height:240px}
+.cm-chart svg{display:block;width:100%}
+.cm-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.cm-map{min-height:460px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden;touch-action:none}
+.cm-mapwrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:var(--cds-gap-md);align-items:start}
+@container (max-width:700px){.cm-mapwrap{grid-template-columns:1fr}}
+@media (max-width:760px){.cm-mapwrap{grid-template-columns:1fr}}
+.cm-panel{font-size:var(--cds-font-size-caption);max-height:620px;overflow-y:auto}
+.cm-panel dl{display:grid;grid-template-columns:auto 1fr;gap:2px var(--cds-gap-sm);margin:0 0 var(--cds-gap-md)}
+.cm-panel dt{color:var(--color-fg-muted)}
+.cm-panel dd{margin:0}
+.cm-panel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.cm-panel li{display:flex;justify-content:space-between;gap:var(--cds-gap-sm);border-bottom:1px solid var(--color-border-line);padding-bottom:3px}
+.cm-panel a,.cm-t a{color:inherit}
+.cm-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:var(--cds-font-size-caption);max-width:260px;z-index:2}
+.cm-tip b{display:block;color:var(--color-fg)}
+.cm-tip span{color:var(--cds-text-secondary)}
+.cm-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);margin:0 0 var(--cds-gap-sm);padding:0;list-style:none}
+.cm-chip{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);background:none;border:1px solid var(--color-border-line);border-radius:999px;padding:2px 10px;cursor:pointer}
+.cm-chip.on{color:var(--color-fg);border-color:var(--color-fg)}
+.cm-chip i,.cm-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.cm-key{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm);padding:0;list-style:none}
+.cm-row{display:flex;gap:var(--cds-gap-md);align-items:center;flex-wrap:wrap;margin-bottom:var(--cds-gap-sm)}
+.cm-btn{font:inherit;font-size:var(--cds-font-size-caption);background:none;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:2px 10px;color:var(--color-fg);cursor:pointer}
+.cm-hit{cursor:pointer}
+.cm-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+.cm-tw{overflow-x:auto;max-height:520px;overflow-y:auto}
+.cm-t{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption)}
+.cm-t th{text-align:left;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line);position:sticky;top:0;background:var(--color-panel)}
+.cm-t td{padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.cm-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+<div class="cm">
+  <header id="top">
+    <h1>Who's connected to whom around Unfair</h1>
+    <p class="cm-sub">Unfair pays creators on X to post about startups. This is a map of its circle: the team and creators we tracked, plus the outside accounts they talk to most. A line means two accounts replied to, reposted, quoted or @mentioned each other. Colour shows the industry each account works in. Tap any dot to see who it is tied to, whether both sides engage, and how many steps it sits from Ted, Unfair's cofounder.</p>
+  </header>
+
+  <section class="cm-kpis" id="kpis">
+    <div class="cm-card" id="kpi-accounts" data-embeddable><span class="cm-big" data-draw="k-accounts" data-source="net_totals" data-field="accounts" data-row="0">—</span><span class="cm-lab">accounts on the map (<span data-draw="k-tracked" data-source="net_totals" data-field="tracked" data-row="0">—</span> tracked, the rest the outside accounts they talk to most)</span></div>
+    <div class="cm-card" id="kpi-links" data-embeddable><span class="cm-big" data-draw="k-links" data-source="net_totals" data-field="links" data-row="0">—</span><span class="cm-lab">pairs of accounts that interact</span></div>
+    <div class="cm-card" id="kpi-mutual" data-embeddable><span class="cm-big" data-draw="k-mutual" data-source="net_totals" data-field="mutual" data-row="0">—</span><span class="cm-lab">of those are two-way: both sides engage</span></div>
+    <div class="cm-card" id="kpi-hop1" data-embeddable><span class="cm-big" data-draw="k-hop1" data-source="net_hops" data-field="accounts" data-where="hops=1">—</span><span class="cm-lab">accounts that dealt with Ted directly; <span data-draw="k-hop2" data-source="net_hops" data-field="accounts" data-where="hops=2">—</span> more are two steps away</span></div>
+  </section>
+
+  <section class="cm-card" id="map" data-embeddable>
+    <h2>The map: every account and who it talks to</h2>
+    <p class="cm-note">Bigger dot = more interactions. Dots with a dark ring are accounts we tracked. Solid line = two-way (both sides engage); dashed = one-way. Accounts settle near others in their industry, with Unfair in the middle. Scroll or pinch to zoom, drag to move, tap a colour to pick out one industry, tap a dot for its links. We only logged interactions that involve a tracked account, so two outside accounts are never linked here.</p>
+    <div class="cm-row"><label class="cm-lab" for="mapmode">Lines</label><select id="mapmode" class="dash-select" data-draw="mapmode" aria-label="Which lines to show"></select><button class="cm-btn" type="button" data-draw="mapreset" aria-label="Reset view"></button></div>
+    <ul class="cm-legend" data-draw="maplegend" data-source="net_nodes"></ul>
+    <div class="cm-mapwrap">
+      <div class="cm-chart cm-map dash-skeleton" data-draw="netmap" data-source="net_nodes net_links"></div>
+      <aside class="cm-panel" id="map-panel" data-draw="netpanel" data-source="net_nodes net_links"></aside>
+    </div>
+  </section>
+
+  <p class="cm-prose" id="read-map">How to read it: Unfair's own accounts sit at the centre and reach into every colour, because the business is introducing AI startups to creators. The densest knot is AI and developer-tool companies, many of them Unfair clients that the team and its mascot reply to over and over. Indie hackers and SaaS founders form the second cluster, mostly through the team members who are founders themselves. Dashed lines dominate: most accounts get engaged with but rarely engage back.</p>
+
+  <div class="cm-grid2">
+    <section class="cm-card" id="mutual" data-embeddable>
+      <h2>Two-way or one-way, between the tracked accounts</h2>
+      <p class="cm-note">Each row is who starts it, each column who receives it. Dark square = both sides engage each other (two-way). Light square = only the row account engages. Empty = no interaction logged. Tap a square to open those posts on X.</p>
+      <ul class="cm-key"><li><i data-sw="0"></i>Two-way</li><li><i data-sw="0l"></i>One-way</li></ul>
+      <div class="cm-chart dash-skeleton" data-draw="mutmatrix" data-source="net_nodes net_links"></div>
+    </section>
+
+    <section class="cm-card" id="industries" data-embeddable>
+      <h2>Which industries talk to which</h2>
+      <p class="cm-note">All logged interactions, summed by industry: row = industry of the account that replied, reposted, quoted or mentioned; column = industry of the account on the receiving end. Darker = more. Industry for outside accounts is guessed from their posts where they had no known profile, so treat small cells loosely.</p>
+      <div class="cm-chart dash-skeleton" data-draw="indmatrix" data-source="net_flows"></div>
+    </section>
+  </div>
+
+  <section class="cm-card" id="steps" data-embeddable>
+    <h2>How many steps from Ted</h2>
+    <p class="cm-note">Every account in the interaction log, counted by the shortest chain of interactions back to Ted (@notmiramurati). One step = Ted engaged them or they engaged Ted. Two steps = they are tied to someone who is tied to Ted.</p>
+    <div class="cm-chart dash-skeleton" data-draw="hopchart" data-source="net_hops" style="min-height:140px"></div>
+  </section>
+
+  <section class="cm-card" id="accounts" data-embeddable>
+    <h2>Every account on the map</h2>
+    <p class="cm-note">"How we know" says where the industry came from: the account's X bio, a known company, or a guess from the words in its posts. "Through" names who links an account to Ted when it is more than one step away.</p>
+    <div class="cm-tw"><table class="cm-t" data-source="net_nodes" data-row-key="id">
+      <thead><tr><th data-field="handle">Account</th><th data-field="industry">Industry</th><th data-field="industry_basis">How we know</th><th data-field="role">Role</th><th data-field="interactions">Interactions</th><th data-field="links">Links on map</th><th data-field="mutual_links">Two-way links</th><th data-field="hops_from_ted">Steps from Ted</th><th data-field="via">Through</th></tr></thead>
+      <tbody data-draw="nodetable"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<script>
+window.CM = {
+  IND: ['Unfair', 'AI & dev tools', 'AI content creators', 'Indie hackers & SaaS', 'Marketing & growth', 'Crypto & prediction markets', 'Other / unclear'],
+  sel: null, mode: 'all', zt: null, pos: null, posW: 0, hiInd: null,
+  num: (v) => { const n = +v; return isFinite(n) ? n : 0; },
+  fmt: d3.format(','),
+  col(ind) { const i = CM.IND.indexOf(ind); return i < 0 || i === 6 ? 'var(--cds-chart-muted)' : dash.colors[i % dash.colors.length]; },
+  x: (h) => 'https://x.com/' + encodeURIComponent(h),
+  xq: (q) => 'https://x.com/search?f=live&q=' + encodeURIComponent(q),
+  link(el, url, text) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text; el.append(a); return a; },
+  tip(box) {
+    let t = box.querySelector('.cm-tip');
+    if (!t) { t = document.createElement('div'); t.className = 'cm-tip'; t.hidden = true; box.append(t); }
+    return {
+      show(ev, title, lines) {
+        t.replaceChildren(); const b = document.createElement('b'); b.textContent = title; t.append(b);
+        lines.filter(Boolean).forEach((l) => { const s = document.createElement('span'); s.textContent = l; t.append(s, document.createElement('br')); });
+        t.hidden = false;
+        const r = box.getBoundingClientRect(); let x = ev.clientX - r.left + 12; let y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > box.clientWidth) x = Math.max(0, ev.clientX - r.left - t.offsetWidth - 12);
+        if (y + t.offsetHeight > box.clientHeight) y = Math.max(0, ev.clientY - r.top - t.offsetHeight - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  },
+  fail(box, ss) {
+    if (!ss.some((s) => s.status === 'loading')) box.classList.remove('dash-skeleton');
+    box.querySelectorAll('svg,.cm-err').forEach((n) => n.remove());
+    if (ss.some((s) => s.status === 'error')) { const p = document.createElement('p'); p.className = 'cm-err'; p.textContent = 'This chart failed to load.'; box.append(p); }
+    return ss.some((s) => s.status !== 'ok');
+  },
+  steps(v) { if (v === '' || v == null) return 'No chain to Ted found'; if (+v === 0) return 'This is Ted'; return `${v} step${+v === 1 ? '' : 's'} from Ted`; },
+};
+document.querySelectorAll('.cm-key i[data-sw]').forEach((i) => { i.style.background = dash.colors[0]; if (i.getAttribute('data-sw') === '0l') i.style.opacity = 0.3; });
+
+dash.calc('net_totals', {
+  title: 'Map totals',
+  description: 'Accounts on the map, how many are tracked, pairs that interact, and pairs where both sides engage.',
+  inputs: ['net_nodes', 'net_links'],
+  fn: (nodes, links) => [{accounts: nodes.length, tracked: nodes.filter((n) => +n.tracked === 1).length, links: links.length, mutual: links.filter((l) => +l.mutual === 1).length}],
+});
+function cmKpi(name, src, field, pick) {
+  dash.draw(name, (el) => {
+    const s = dash.data(src);
+    if (s.status !== 'loading') el.classList.remove('dash-skeleton');
+    const r = s.status === 'ok' ? pick(s.data) : null;
+    el.textContent = r ? CM.fmt(+r[field]) : '—';
+  });
+}
+cmKpi('k-accounts', 'net_totals', 'accounts', (d) => d[0]);
+cmKpi('k-tracked', 'net_totals', 'tracked', (d) => d[0]);
+cmKpi('k-links', 'net_totals', 'links', (d) => d[0]);
+cmKpi('k-mutual', 'net_totals', 'mutual', (d) => d[0]);
+cmKpi('k-hop1', 'net_hops', 'accounts', (d) => d.find((r) => r.hops === '1'));
+cmKpi('k-hop2', 'net_hops', 'accounts', (d) => d.find((r) => r.hops === '2'));
+</script>
+
+<script>
+dash.draw('mapmode', (sel) => {
+  sel.replaceChildren(new Option('All links', 'all'), new Option('Only two-way links', 'mutual'), new Option('Only links between tracked accounts', 'tracked'));
+  sel.value = CM.mode;
+  sel.onchange = () => { CM.mode = sel.value; dash.draw('netmap'); };
+});
+dash.draw('mapreset', (b) => {
+  b.textContent = 'Reset view';
+  b.onclick = () => { CM.sel = null; CM.hiInd = null; CM.zt = null; CM.mode = 'all'; dash.draw('mapmode'); dash.draw('maplegend'); dash.draw('netmap'); dash.draw('netpanel'); };
+});
+dash.draw('maplegend', (ul) => {
+  const N = dash.data('net_nodes');
+  const cnt = d3.rollup(N.status === 'ok' ? N.data : [], (v) => v.length, (d) => d.industry);
+  ul.replaceChildren(...CM.IND.map((k) => {
+    const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i');
+    b.type = 'button'; b.className = 'cm-chip' + (CM.hiInd === k ? ' on' : ''); i.style.background = CM.col(k);
+    b.append(i, `${k} · ${cnt.get(k) || 0}`);
+    b.onclick = () => { CM.hiInd = CM.hiInd === k ? null : k; dash.draw('maplegend'); dash.draw('netmap'); };
+    li.append(b); return li;
+  }));
+});
+
+dash.draw('netmap', (box) => {
+  const N = dash.data('net_nodes'), L = dash.data('net_links');
+  if (CM.fail(box, [N, L])) return;
+  const W = Math.max(300, box.clientWidth), H = Math.round(Math.max(460, Math.min(680, W * 0.8)));
+  const nodes = N.data.map((d) => ({...d, n: CM.num(d.interactions), t: +d.tracked === 1}));
+  const byId = new Map(nodes.map((d) => [d.id, d]));
+  const links = L.data.filter((l) => byId.has(l.source) && byId.has(l.target)).map((l) => ({a: l.source, b: l.target, w: CM.num(l.total), m: +l.mutual === 1}));
+  const r = d3.scaleSqrt().domain([0, d3.max(nodes, (d) => d.n) || 1]).range([3.5, 26]);
+  if (!CM.pos || CM.posW !== W) {
+    const anc = {};
+    CM.IND.slice(1).forEach((k, i, arr) => { const ang = -Math.PI / 2 + (i * 2 * Math.PI) / arr.length; anc[k] = [W / 2 + Math.cos(ang) * W * 0.32, H / 2 + Math.sin(ang) * H * 0.34]; });
+    anc.Unfair = [W / 2, H / 2];
+    const sn = nodes.map((d) => ({id: d.id, ind: d.industry, rr: r(d.n)}));
+    const sl = links.map((l) => ({source: l.a, target: l.b, w: l.w}));
+    const sim = d3.forceSimulation(sn)
+      .force('link', d3.forceLink(sl).id((d) => d.id).distance((l) => 30 + 90 / Math.sqrt(l.w)).strength(0.08))
+      .force('charge', d3.forceManyBody().strength(-70))
+      .force('x', d3.forceX((d) => (anc[d.ind] || anc['Other / unclear'])[0]).strength(0.14))
+      .force('y', d3.forceY((d) => (anc[d.ind] || anc['Other / unclear'])[1]).strength(0.14))
+      .force('collide', d3.forceCollide((d) => d.rr + 2.5))
+      .stop();
+    for (let i = 0; i < 360; i++) sim.tick();
+    CM.pos = new Map(sn.map((d) => [d.id, [Math.max(d.rr + 2, Math.min(W - d.rr - 2, d.x)), Math.max(d.rr + 14, Math.min(H - d.rr - 2, d.y))]]));
+    CM.posW = W;
+  }
+  const P = (id) => CM.pos.get(id) || [W / 2, H / 2];
+  const nb = new Set();
+  if (CM.sel) links.forEach((l) => { if (l.a === CM.sel) nb.add(l.b); if (l.b === CM.sel) nb.add(l.a); });
+  const onInd = (d) => !CM.hiInd || d.industry === CM.hiInd;
+  const lit = (d) => (CM.sel ? d.id === CM.sel || nb.has(d.id) : onInd(d));
+  const shown = links.filter((l) => CM.mode === 'all' || (CM.mode === 'mutual' && l.m) || (CM.mode === 'tracked' && byId.get(l.a).t && byId.get(l.b).t));
+  const touch = (l) => l.a === CM.sel || l.b === CM.sel;
+  const wS = d3.scaleSqrt().domain([1, d3.max(links, (l) => l.w) || 1]).range([0.6, 5]);
+  const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', `Network map of ${nodes.length} accounts and ${links.length} links, coloured by industry, with Unfair's accounts in the centre`);
+  const g = svg.append('g');
+  const zoom = d3.zoom().scaleExtent([0.5, 6]).on('zoom', (ev) => { CM.zt = ev.transform; g.attr('transform', ev.transform); });
+  svg.call(zoom);
+  if (CM.zt) svg.call(zoom.transform, CM.zt);
+  svg.on('click', (ev) => { if (ev.target === svg.node() && CM.sel) { CM.sel = null; dash.draw('netmap'); dash.draw('netpanel'); } });
+  g.append('g').selectAll('line').data(shown).join('line')
+    .attr('x1', (l) => P(l.a)[0]).attr('y1', (l) => P(l.a)[1]).attr('x2', (l) => P(l.b)[0]).attr('y2', (l) => P(l.b)[1])
+    .style('stroke', (l) => (CM.sel && touch(l) ? 'var(--color-fg)' : 'var(--cds-chart-axis)'))
+    .style('stroke-width', (l) => wS(l.w)).style('stroke-dasharray', (l) => (l.m ? null : '3 3'))
+    .style('opacity', (l) => (CM.sel ? (touch(l) ? 0.85 : 0.04) : CM.hiInd ? (onInd(byId.get(l.a)) || onInd(byId.get(l.b)) ? 0.55 : 0.04) : 0.4));
+  const tp = CM.tip(box);
+  const ng = g.append('g').selectAll('g').data(nodes.sort((p, q) => q.n - p.n)).join('g')
+    .attr('transform', (d) => `translate(${P(d.id)})`).attr('class', 'cm-hit')
+    .style('opacity', (d) => (lit(d) ? 1 : 0.15))
+    .on('mousemove', (ev, d) => tp.show(ev, '@' + d.handle, [`${d.industry} (${d.industry_basis})`, d.role, `${CM.fmt(d.n)} interactions · ${d.links} links on map · ${d.mutual_links} two-way`, CM.steps(d.hops_from_ted) + (d.via ? ` (through @${d.via.split(', ').join(', @')})` : ''), 'Tap for details']))
+    .on('mouseleave', () => tp.hide())
+    .on('click', (ev, d) => { ev.stopPropagation(); tp.hide(); CM.sel = CM.sel === d.id ? null : d.id; dash.draw('netmap'); dash.draw('netpanel'); });
+  ng.append('circle').attr('r', (d) => r(d.n)).style('fill', (d) => CM.col(d.industry))
+    .style('stroke', (d) => (d.id === CM.sel ? 'var(--color-fg)' : d.t ? 'var(--color-fg)' : 'var(--color-panel)')).style('stroke-width', (d) => (d.id === CM.sel ? 3 : d.t ? 1.8 : 1));
+  const placed = [], want = new Set();
+  const pri = (d) => (d.id === CM.sel ? 3 : nb.has(d.id) ? 2 : d.t ? 1 : 0) * 1e6 + d.n;
+  [...nodes].filter((d) => lit(d) && (d.t || d.n >= 60 || d.id === CM.sel || nb.has(d.id))).sort((p, q) => pri(q) - pri(p)).forEach((d) => {
+    const [cx, cy] = P(d.id), w = (d.handle.length + 1) * 5.8 + 4, h = 12;
+    let x0 = cx - w / 2; x0 = Math.max(2, Math.min(W - w - 2, x0));
+    const y0 = cy - r(d.n) - 3 - h;
+    const b = [x0, Math.max(0, y0), x0 + w, Math.max(0, y0) + h];
+    if (placed.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return;
+    placed.push(b); want.add(d.id); d.lx = (b[0] + b[2]) / 2 - cx; d.ly = b[3] - 2 - cy;
+  });
+  ng.filter((d) => want.has(d.id)).append('text').attr('x', (d) => d.lx).attr('y', (d) => d.ly).attr('text-anchor', 'middle')
+    .style('font-size', '10px').style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3).style('fill', 'var(--color-fg)').text((d) => '@' + d.handle);
+});
+
+dash.draw('netpanel', (el) => {
+  const N = dash.data('net_nodes'), L = dash.data('net_links');
+  el.replaceChildren();
+  if (N.status !== 'ok' || L.status !== 'ok') return;
+  const byId = new Map(N.data.map((d) => [d.id, d]));
+  const d = byId.get(CM.sel);
+  const h = document.createElement('h3');
+  if (!d) {
+    h.textContent = 'Tap a dot on the map';
+    const p = document.createElement('p'); p.className = 'cm-note';
+    p.textContent = 'Its links show here: who it talks to, whether both sides engage, and the chain that connects it back to Ted.';
+    el.append(h, p); return;
+  }
+  CM.link(h, CM.x(d.handle), '@' + d.handle + ' ↗');
+  const dl = document.createElement('dl');
+  [['Industry', d.industry], ['How we know', d.industry_basis], ['Role', d.role], ['Followers', d.followers ? CM.fmt(+d.followers) : 'not known'], ['Interactions', CM.fmt(+d.interactions)], ['To Ted', CM.steps(d.hops_from_ted) + (d.via ? ', through @' + d.via.split(', ').join(', @') : '')]]
+    .forEach(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; dl.append(dt, dd); });
+  const mine = L.data.filter((l) => l.source === d.id || l.target === d.id).map((l) => {
+    const other = l.source === d.id ? l.target : l.source;
+    const out = l.source === d.id ? +l.a_to_b : +l.b_to_a, inn = l.source === d.id ? +l.b_to_a : +l.a_to_b;
+    return {other, out, inn, total: +l.total};
+  }).sort((p, q) => q.total - p.total);
+  const sub = document.createElement('h3'); sub.textContent = `${mine.length} links, ${mine.filter((m) => m.out && m.inn).length} two-way`;
+  const ul = document.createElement('ul');
+  mine.slice(0, 40).forEach((m) => {
+    const li = document.createElement('li'), left = document.createElement('span'), right = document.createElement('span');
+    const oh = (byId.get(m.other) || {}).handle || m.other;
+    CM.link(left, CM.xq(`(from:${d.handle} @${oh}) OR (from:${oh} @${d.handle})`), '@' + oh);
+    right.textContent = m.out && m.inn ? `two-way · ${m.out} out, ${m.inn} in` : m.out ? `one-way · ${m.out} out` : `one-way · ${m.inn} in`;
+    right.className = 'cm-lab'; li.append(left, right); ul.append(li);
+  });
+  el.append(h, dl, sub, ul);
+});
+</script>
+
+<script>
+dash.draw('mutmatrix', (box) => {
+  const N = dash.data('net_nodes'), L = dash.data('net_links');
+  if (CM.fail(box, [N, L])) return;
+  const tr = new Set(N.data.filter((d) => +d.tracked === 1).map((d) => d.id));
+  const hand = new Map(N.data.map((d) => [d.id, d.handle]));
+  const ll = L.data.filter((l) => tr.has(l.source) && tr.has(l.target));
+  const deg = new Map();
+  ll.forEach((l) => { deg.set(l.source, (deg.get(l.source) || 0) + +l.total); deg.set(l.target, (deg.get(l.target) || 0) + +l.total); });
+  const ids = [...deg.keys()].sort((a, b) => deg.get(b) - deg.get(a));
+  const m = new Map();
+  ll.forEach((l) => { m.set(l.source + '|' + l.target, {ab: +l.a_to_b, ba: +l.b_to_a}); m.set(l.target + '|' + l.source, {ab: +l.b_to_a, ba: +l.a_to_b}); });
+  const W = box.clientWidth, lab = 112, cs = Math.max(9, Math.min(24, (W - lab - 6) / Math.max(1, ids.length))), H = lab + cs * ids.length + 4;
+  const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', `Grid of ${ids.length} tracked accounts showing which pairs engage each other both ways or one way`);
+  const fs = Math.min(11, cs * 0.75) + 'px';
+  svg.append('g').selectAll('text').data(ids).join('text').attr('x', lab - 4).attr('y', (d, i) => lab + i * cs + cs / 2).attr('dy', '0.35em').attr('text-anchor', 'end').style('font-size', fs).text((d) => '@' + hand.get(d));
+  svg.append('g').selectAll('text').data(ids).join('text').attr('transform', (d, i) => `translate(${lab + i * cs + cs / 2},${lab - 4}) rotate(-60)`).style('font-size', fs).text((d) => '@' + hand.get(d));
+  const cells = [];
+  ids.forEach((a, i) => ids.forEach((b, j) => { const v = m.get(a + '|' + b); if (i !== j && v && v.ab > 0) cells.push({a, b, i, j, ab: v.ab, ba: v.ba}); }));
+  svg.append('g').selectAll('rect').data(ids).join('rect').attr('x', (d, i) => lab + i * cs).attr('y', (d, i) => lab + i * cs).attr('width', cs - 1).attr('height', cs - 1).style('fill', 'var(--cds-chart-grid)');
+  const tp = CM.tip(box);
+  svg.append('g').selectAll('rect').data(cells).join('rect').attr('class', 'cm-hit')
+    .attr('x', (c) => lab + c.j * cs).attr('y', (c) => lab + c.i * cs).attr('width', cs - 1).attr('height', cs - 1).attr('rx', 2)
+    .style('fill', dash.colors[0]).style('opacity', (c) => (c.ba > 0 ? 1 : 0.3))
+    .on('mousemove', (ev, c) => tp.show(ev, `@${hand.get(c.a)} → @${hand.get(c.b)}`, [`${c.ab} times this way`, `${c.ba} times back`, c.ba > 0 ? 'Two-way' : 'One-way', 'Tap to open on X']))
+    .on('mouseleave', () => tp.hide())
+    .on('click', (ev, c) => window.open(CM.xq(`from:${hand.get(c.a)} @${hand.get(c.b)}`), '_blank', 'noopener'));
+});
+
+dash.draw('indmatrix', (box) => {
+  const s = dash.data('net_flows');
+  if (CM.fail(box, [s])) return;
+  const ind = CM.IND.filter((k) => s.data.some((r) => r.from_industry === k || r.to_industry === k));
+  const v = new Map(s.data.map((r) => [r.from_industry + '|' + r.to_industry, CM.num(r.interactions)]));
+  const SH = {'Unfair': 'Unfair', 'AI & dev tools': 'AI tools', 'AI content creators': 'AI creators', 'Indie hackers & SaaS': 'Indie/SaaS', 'Marketing & growth': 'Marketing', 'Crypto & prediction markets': 'Crypto', 'Other / unclear': 'Other'};
+  const W = box.clientWidth, lab = 84, top = 76, cs = Math.max(22, Math.min(56, (W - lab - 4) / ind.length)), H = top + cs * ind.length + 4;
+  const c = d3.scaleSequentialLog(d3.interpolate(getComputedStyle(document.documentElement).getPropertyValue('--cds-chart-grid').trim() || '#e5e5e5', dash.colors[0])).domain([1, d3.max(s.data, (r) => CM.num(r.interactions)) || 2]);
+  const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Grid of interactions between industries, darker means more');
+  svg.append('g').selectAll('text').data(ind).join('text').attr('x', lab - 6).attr('y', (d, i) => top + i * cs + cs / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((d) => SH[d] || d);
+  svg.append('g').selectAll('text').data(ind).join('text').attr('transform', (d, i) => `translate(${lab + i * cs + cs / 2},${top - 6}) rotate(-50)`).text((d) => SH[d] || d);
+  const cells = ind.flatMap((a, i) => ind.map((b, j) => ({a, b, i, j, n: v.get(a + '|' + b) || 0})));
+  const tp = CM.tip(box);
+  const g = svg.append('g').selectAll('g').data(cells).join('g').attr('transform', (d) => `translate(${lab + d.j * cs},${top + d.i * cs})`)
+    .on('mousemove', (ev, d) => tp.show(ev, `${d.a} → ${d.b}`, [`${CM.fmt(d.n)} interactions`]))
+    .on('mouseleave', () => tp.hide());
+  g.append('rect').attr('width', cs - 2).attr('height', cs - 2).attr('rx', 3).style('fill', (d) => (d.n ? c(Math.max(1, d.n)) : 'transparent')).style('stroke', 'var(--color-border-line)');
+  g.filter((d) => d.n > 0 && cs >= 30).append('text').attr('x', (cs - 2) / 2).attr('y', (cs - 2) / 2).attr('dy', '0.35em').attr('text-anchor', 'middle').style('font-size', '10px')
+    .style('fill', (d) => (d.n > 300 ? '#fff' : 'var(--color-fg)')).text((d) => (d.n >= 1000 ? d3.format('.2~s')(d.n) : d.n));
+});
+
+dash.draw('hopchart', (box) => {
+  const s = dash.data('net_hops');
+  if (CM.fail(box, [s])) return;
+  const rows = s.data.map((d) => ({h: +d.hops, n: CM.num(d.accounts)})).sort((a, b) => a.h - b.h);
+  const names = {1: 'One step: dealt with Ted directly', 2: 'Two steps: tied to someone tied to Ted', 3: 'Three steps'};
+  const W = box.clientWidth, bh = 26, gap = 10, H = rows.length * (bh + gap) + 10, L = Math.min(260, W * 0.45);
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.n) || 1]).range([L, W - 50]);
+  const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Bars: accounts one, two and three steps from Ted');
+  svg.append('g').selectAll('text').data(rows).join('text').attr('x', 0).attr('y', (d, i) => i * (bh + gap) + bh / 2).attr('dy', '0.35em').text((d) => names[d.h] || `${d.h} steps`);
+  const tp = CM.tip(box);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', L).attr('y', (d, i) => i * (bh + gap)).attr('height', bh).attr('rx', 3)
+    .attr('width', (d) => Math.max(2, x(d.n) - L)).style('fill', (d) => dash.colors[0]).style('opacity', (d) => 1 - (d.h - 1) * 0.28)
+    .on('mousemove', (ev, d) => tp.show(ev, names[d.h] || `${d.h} steps`, [`${CM.fmt(d.n)} accounts`]))
+    .on('mouseleave', () => tp.hide());
+  svg.append('g').selectAll('text').data(rows).join('text').attr('x', (d) => x(d.n) + 6).attr('y', (d, i) => i * (bh + gap) + bh / 2).attr('dy', '0.35em').style('fill', 'var(--color-fg)').text((d) => CM.fmt(d.n));
+});
+
+dash.draw('nodetable', (tb) => {
+  const s = dash.data('net_nodes');
+  tb.replaceChildren();
+  if (s.status !== 'ok') return;
+  [...s.data].sort((a, b) => (+b.tracked - +a.tracked) || (+b.interactions - +a.interactions)).forEach((r) => {
+    const tr = document.createElement('tr');
+    const cells = [null, r.industry, r.industry_basis, r.role, CM.fmt(+r.interactions), r.links, r.mutual_links, CM.steps(r.hops_from_ted), r.via ? '@' + r.via.split(', ').join(', @') : ''];
+    cells.forEach((v, i) => {
+      const td = document.createElement('td');
+      if (i === 0) CM.link(td, CM.x(r.handle), '@' + r.handle);
+      else td.textContent = v;
+      if (i >= 4 && i <= 6) td.className = 'n';
+      tr.append(td);
+    });
+    tb.append(tr);
+  });
+});
+</script>
+
+<footer class="foot">Research by public X data, collected Dec 2026. All data on this site: <a href="index.html#data">download</a>.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Unfair&#x27;s growth tricks come from</title>
+<link rel="stylesheet" href="assets/theme.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="assets/dash.js" data-base="data/"></script>
+</head>
+<body>
+<div class="page">
+<nav class="topnav"><a href="index.html">Home</a><a href="research.html" aria-current="page">Research dashboard</a><a href="map.html">Creator map</a><a href="index.html#data">Data</a></nav>
+<style>
+.ui{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.ui h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.ui h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.ui-sub{color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 0;max-width:72ch}
+.ui-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md);max-width:80ch}
+.ui-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.ui-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.ui-kpi .ui-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;display:block;min-height:1.2em}
+.ui-lab{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.ui-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--cds-gap-lg)}
+.ui-chart{position:relative;min-height:260px}
+.ui-chart svg{display:block;width:100%}
+.ui-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.ui-chart .domain,.ui-chart .tick line{stroke:var(--cds-chart-axis)}
+.ui-chart .grid line{stroke:var(--cds-chart-grid)}
+.ui-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:var(--cds-font-size-caption);max-width:260px;z-index:2}
+.ui-tip b{display:block;color:var(--color-fg)}
+.ui-tip span{color:var(--cds-text-secondary)}
+.ui-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm);padding:0;list-style:none}
+.ui-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.ui-tw{overflow-x:auto;max-height:520px;overflow-y:auto}
+.ui-t{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption)}
+.ui-t th{text-align:left;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line);position:sticky;top:0;background:var(--color-panel)}
+.ui-t td{padding:var(--cds-pad-xs) var(--cds-pad-sm);border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.ui-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ui-t td.w{min-width:260px}
+.ui-t a{color:inherit}
+.ui-pill{display:inline-block;padding:0 6px;border-radius:999px;border:1px solid var(--color-border-line);white-space:nowrap}
+.ui-pill.strong{color:var(--color-ok);border-color:currentColor}
+.ui-pill.medium{color:var(--color-warn);border-color:currentColor}
+.ui-row{display:flex;gap:var(--cds-gap-md);align-items:center;flex-wrap:wrap;margin-bottom:var(--cds-gap-sm)}
+.ui-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+.ui-steps{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:var(--cds-gap-sm);max-width:80ch}
+a.ui-kpi{display:block;color:inherit;text-decoration:none;cursor:pointer}
+a.ui-kpi:hover,a.ui-kpi:focus-visible{border-color:var(--color-fg-muted)}
+a.ui-kpi .ui-go{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);display:block;margin-top:var(--cds-gap-xs)}
+.ui-hit{cursor:pointer}
+.ui-src{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+</style>
+
+<div class="ui">
+  <header id="top">
+    <h1>Where Unfair's growth tricks come from</h1>
+    <p class="ui-sub">Unfair is a startup that pays people on X to post about other startups. Most of its launch tricks were copied from crypto marketing, where a new coin pays lots of accounts to post about it at the same time. Its cofounder Ted used to run marketing at a crypto startup program, and X banned apps that pay people to post in January 2026. Its mascot account started out as a bot posting betting odds. <span data-draw="sum">—</span> Tap any number or card to open where it came from.</p>
+  </header>
+
+  <section class="ui-kpis" id="money">
+    <a class="ui-card ui-kpi" href="https://x.com/search?q=from%3Anotmiramurati%20MRR&amp;f=live" target="_blank" rel="noopener" id="kpi-rev"><span class="ui-big">$381K</span><span class="ui-lab">revenue in October 2026, up from $27.5K in August (Ted's own posts)</span><span class="ui-go">Open Ted's revenue posts on X ↗</span></a>
+    <a class="ui-card ui-kpi" href="https://unfair.so/payouts" target="_blank" rel="noopener" id="kpi-paid"><span class="ui-big">$431,834</span><span class="ui-lab">paid out to 410 people for posting</span><span class="ui-go">Open unfair.so/payouts ↗</span></a>
+    <a class="ui-card ui-kpi" href="https://x.com/notmiramurati/status/2090499057361834439" target="_blank" rel="noopener" id="kpi-launch"><span class="ui-big">272K</span><span class="ui-lab">views on the launch post, 20 Aug 2026; $12K a month in sales within 2 days</span><span class="ui-go">Open the launch post ↗</span></a>
+    <a class="ui-card ui-kpi" href="https://unfair.so" target="_blank" rel="noopener" id="kpi-price"><span class="ui-big">$1,990</span><span class="ui-lab">a month plus 20% of spend to use Unfair (was $250)</span><span class="ui-go">Open unfair.so ↗</span></a>
+  </section>
+
+  <section class="ui-kpis" id="kpis">
+    <a class="ui-card ui-kpi" href="https://x.com/search?q=from%3Anotmiramurati%20OR%20from%3Aunfairintern%20OR%20from%3Apmitu%20OR%20from%3AEswarxcodes&amp;f=live" target="_blank" rel="noopener" data-embeddable id="kpi-tweets"><span class="ui-big dash-skeleton" data-draw="k-tweets" data-source="totals" data-field="tweets" data-row="0">—</span><span class="ui-lab">posts collected: full timelines for Ted and @unfairintern, samples for the rest</span><span class="ui-go">Open their posts on X ↗</span></a>
+    <a class="ui-card ui-kpi" href="https://x.com/search?q=from%3Anotmiramurati%20OR%20from%3Apmitu%20OR%20from%3AEswarxcodes%20OR%20from%3AStephenAbbbTo%20OR%20from%3Aunfairintern%20OR%20from%3Aunfairdotso&amp;f=live" target="_blank" rel="noopener" data-embeddable id="kpi-accounts"><span class="ui-big dash-skeleton" data-draw="k-accounts" data-source="totals" data-field="accounts" data-row="0">—</span><span class="ui-lab">X accounts looked at: Unfair's team, the people who boost them, paid posters, rivals</span><span class="ui-go">Open the team's posts on X ↗</span></a>
+    <a class="ui-card ui-kpi" href="https://ankhlabs.co/articles/kaito-yaps-infofi" target="_blank" rel="noopener" data-embeddable id="kpi-crypto"><span class="ui-big dash-skeleton" data-draw="k-crypto" data-source="totals" data-field="crypto_tactics" data-row="0">—</span><span class="ui-lab">of the <span data-draw="k-tactics" data-source="totals" data-field="tactics" data-row="0">—</span> tricks we track first showed up in crypto marketing</span><span class="ui-go">Read how crypto paid people to post ↗</span></a>
+    <a class="ui-card ui-kpi" href="https://surgence.io/blog/crypto-marketing-growth" target="_blank" rel="noopener" data-embeddable id="kpi-match"><span class="ui-big dash-skeleton" data-draw="k-strong" data-source="totals" data-field="strong_steps" data-row="0">—</span><span class="ui-lab">of 7 launch steps are the same as a crypto coin launch, in the same order</span><span class="ui-go">Read the crypto launch guide ↗</span></a>
+  </section>
+
+  <section class="ui-card" id="playbook" data-embeddable>
+    <h2>How crypto projects launch vs. what Unfair did</h2>
+    <p class="ui-note">Each row puts a known crypto launch step next to what Unfair did, with proof. Strong = same move, same order. Medium = similar move. This is our reading, not something Unfair said. Tap any source to open it.</p>
+    <div class="ui-tw"><table class="ui-t" data-source="playbook" data-row-key="step">
+      <thead><tr><th data-field="step">#</th><th data-field="stage">Stage</th><th data-field="crypto_playbook">What crypto projects do</th><th data-field="unfair_move">Unfair's move</th><th data-field="unfair_evidence">Evidence</th><th data-field="match">Match</th></tr></thead>
+      <tbody data-draw="playbook"></tbody>
+    </table></div>
+  </section>
+
+  <div class="ui-grid2">
+    <section class="ui-card" id="venn" data-embeddable>
+      <h2>Who's in whose circle</h2>
+      <p class="ui-note">Each circle = outside accounts that trade replies, reposts, quotes or @mentions with that person. Overlaps = accounts talking to more than one of them. Circles are not drawn to scale. Tap a number to list who is in it; tap a name to open it on X.</p>
+      <div class="ui-chart dash-skeleton" data-draw="vennchart" data-source="venn"></div>
+      <div class="ui-tw" style="max-height:220px"><table class="ui-t" data-source="venn"><thead><tr><th>Account (times they interacted)</th></tr></thead><tbody data-draw="vennlist"></tbody></table></div>
+    </section>
+
+    <section class="ui-card" id="circles" data-embeddable>
+      <h2>Unfair's circles, one bubble per account</h2>
+      <p class="ui-note">Big circles = groups. Bubble size = how often that account interacts with Unfair's team (for the team: all their logged interactions). The outside group is the 30 untracked accounts that talk to the team most. Tap a bubble to open the account on X.</p>
+      <ul class="ui-legend" data-draw="packlegend"></ul>
+      <div class="ui-chart dash-skeleton" data-draw="packchart" data-source="circles"></div>
+    </section>
+  </div>
+
+  <div class="ui-grid2">
+    <section class="ui-card" id="tactics" data-embeddable>
+      <h2>Posts using each trick, colored by where the trick started</h2>
+      <p class="ui-note">How many collected posts use each trick, from all accounts. Color = who made the trick popular first. "Picking fights" shows up in 65 accounts, so it says little on its own. Tap a bar to open an example post.</p>
+      <ul class="ui-legend">
+        <li><i data-sw="0"></i>Crypto marketing</li><li><i data-sw="1"></i>Business software startups</li><li><i data-sw="2"></i>Cluely (AI app famous for stunts)</li><li><i data-sw="3"></i>Solo founders</li>
+      </ul>
+      <div class="ui-chart dash-skeleton" data-draw="tacchart" data-source="tactics"></div>
+    </section>
+
+    <section class="ui-card" id="lineage" data-embeddable>
+      <h2>@unfairintern tweets per month, by topic</h2>
+      <p class="ui-note">Same account, three jobs. April: a bot posting betting odds. May–June: replying under other people's posts to push two other apps (melea.ai and yesno_pm). July on: Unfair's joke mascot. Both apps it pushed are now gone from X. Tap a month to open those posts on X.</p>
+      <ul class="ui-legend">
+        <li><i data-sw="0"></i>Prediction markets</li><li><i data-sw="1"></i>melea.ai</li><li><i data-sw="2"></i>Unfair / YC</li><li><i data-sw="m"></i>Other</li>
+      </ul>
+      <div class="ui-chart dash-skeleton" data-draw="linchart" data-source="lineage"></div>
+    </section>
+  </div>
+
+  <section class="ui-card" id="volume" data-embeddable>
+    <h2>Posts per month, one account at a time</h2>
+    <p class="ui-note">Ted (@notmiramurati) and @unfairintern: every post we could pull, including replies, reposts and quotes. Other accounts: samples of up to 20 a month, so a flat 20 means at least 20. Darker part = posts about AI or startups. Tap a month to open it on X.</p>
+    <div class="ui-row"><label for="acct" class="ui-lab">Account</label><select id="acct" class="dash-select" data-draw="acct" aria-label="Account"></select></div>
+    <div class="ui-chart dash-skeleton" data-draw="volchart" data-source="monthly"></div>
+  </section>
+
+  <section class="ui-card" id="people" data-embeddable>
+    <h2>Every account profiled</h2>
+    <p class="ui-note">Core = Unfair team and its accounts; ring = people who amplify them most; creator = paid or featured creators; competitor = rival offers. Followers and totals from X profiles on 11 Dec 2026. @unfairdotso's own posts were not returned by search.</p>
+    <div class="ui-tw"><table class="ui-t" data-source="people" data-row-key="handle">
+      <thead><tr><th data-field="handle">Account</th><th data-field="group">Group</th><th data-field="role">Role</th><th data-field="followers">Followers</th><th data-field="created">Joined X</th><th data-field="tweets_per_day">Posts/day</th><th data-field="tweets_total">Total on X</th><th data-field="tweets_in_db">Sampled</th><th data-field="first_in_db">Earliest stored</th><th data-field="ai_pct">AI topic %</th><th data-field="crypto_pct">Crypto topic %</th></tr></thead>
+      <tbody data-draw="people"></tbody>
+    </table></div>
+  </section>
+
+  <div class="ui-grid2">
+    <section class="ui-card" id="edges" data-embeddable>
+      <h2>Who talks to whom most</h2>
+      <p class="ui-note">Replies and @mentions between accounts where at least one side is tracked. Top 40.</p>
+      <div class="ui-tw"><table class="ui-t" data-source="edges">
+        <thead><tr><th data-field="from">From</th><th data-field="to">To</th><th data-field="kind">Kind</th><th data-field="n">Times</th></tr></thead>
+        <tbody data-draw="edges"></tbody>
+      </table></div>
+    </section>
+
+    <section class="ui-card" id="first" data-embeddable>
+      <h2>Earliest tweets found per account</h2>
+      <p class="ui-note">Oldest three stored per person. Where it is recent, search returned nothing older, not proof the account had nothing older.</p>
+      <div class="ui-tw"><table class="ui-t" data-source="first_tweets" data-row-key="url">
+        <thead><tr><th data-field="handle">Account</th><th data-field="date">Date</th><th data-field="text">Tweet</th><th data-field="likes">Likes</th></tr></thead>
+        <tbody data-draw="first"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="ui-card" id="top-tweets" data-embeddable>
+    <h2>Most-viewed tweets per account</h2>
+    <p class="ui-note">Top five by views per tracked account, with tactics detected in the text.</p>
+    <div class="ui-tw"><table class="ui-t" data-source="top_tweets" data-row-key="url">
+      <thead><tr><th data-field="handle">Account</th><th data-field="date">Date</th><th data-field="text">Tweet</th><th data-field="views">Views</th><th data-field="likes">Likes</th><th data-field="tactics">Tactics</th></tr></thead>
+      <tbody data-draw="top"></tbody>
+    </table></div>
+  </section>
+
+  <section class="ui-card" id="interactions" data-embeddable>
+    <h2>Replies, reposts and quotes: what each account's posting is made of</h2>
+    <p class="ui-note">Share of each account's sampled posts by kind. Sampled posts, not full history. Click a segment to open those posts on X. Whole network at a glance: <a href="map.html">creator map</a></p>
+    <ul class="ui-legend">
+      <li><i data-sw="0"></i>Original posts</li><li><i data-sw="1"></i>Replies</li><li><i data-sw="2"></i>Reposts</li><li><i data-sw="3"></i>Quote posts</li>
+    </ul>
+    <div class="ui-chart dash-skeleton" data-draw="mixchart" data-source="interactions_summary"></div>
+  </section>
+
+  <section class="ui-card" id="inter-targets" data-embeddable>
+    <h2>Who each account replies to, reposts and quotes most</h2>
+    <p class="ui-note">Top targets and top inbound engagers per account, from sampled posts. Counts in brackets.</p>
+    <div class="ui-tw"><table class="ui-t" data-source="interactions_summary" data-row-key="handle">
+      <thead><tr><th data-field="handle">Account</th><th data-field="sampled">Sampled</th><th data-field="top_reply_targets">Replies to</th><th data-field="top_repost_sources">Reposts from</th><th data-field="top_quote_sources">Quotes</th><th data-field="top_inbound_repliers">Replied to by</th><th data-field="top_inbound_quoters">Quoted by</th><th data-field="inbound_pct_positive">Inbound positive %</th></tr></thead>
+      <tbody data-draw="intertargets"></tbody>
+    </table></div>
+  </section>
+
+  <div class="ui-grid2">
+    <section class="ui-card" id="pod" data-embeddable>
+      <h2>Outside accounts engaging with several tracked accounts</h2>
+      <p class="ui-note">The same outside account replying to or quoting many of these accounts. Could be a group that boosts each other's posts. Tap a name to open its replies on X.</p>
+      <div class="ui-tw"><table class="ui-t" data-source="pod_repliers" data-row-key="handle">
+        <thead><tr><th data-field="handle">Account</th><th data-field="n_tracked_accounts_engaged">Tracked accounts hit</th><th data-field="n_interactions">Interactions</th><th data-field="followers">Followers</th><th data-field="engages">Engages</th></tr></thead>
+        <tbody data-draw="pod"></tbody>
+      </table></div>
+    </section>
+
+    <section class="ui-card" id="samples" data-embeddable>
+      <h2>Example replies, reposts and quotes</h2>
+      <p class="ui-note">By and to the chosen account, most-liked first. Each row opens the post on X.</p>
+      <div class="ui-row"><label for="sacct" class="ui-lab">Account</label><select id="sacct" class="dash-select" data-draw="sacct" aria-label="Account"></select></div>
+      <div class="ui-tw"><table class="ui-t" data-source="interaction_samples" data-row-key="url">
+        <thead><tr><th data-field="direction">Direction</th><th data-field="kind">Kind</th><th data-field="from">From</th><th data-field="to">To</th><th data-field="text">Post</th><th data-field="likes">Likes</th></tr></thead>
+        <tbody data-draw="samples"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="ui-card" id="alts" data-embeddable>
+    <h2>Does Ted run other accounts? Every candidate checked</h2>
+    <p class="ui-note">From all 2,250 accounts @notmiramurati follows plus 291 of his followers: scored on bio, age, size and links to Unfair, then the top candidates' timelines pulled. No hidden personal alt found. His other footprint is brand accounts he amplifies, led by @treg_ai (74 mentions, more than @unfairdotso). <strong>Every verdict here is an unconfirmed guess</strong> from public data, not confirmed by Ted.</p>
+    <div class="ui-tw"><table class="ui-t" data-source="alt_candidates" data-row-key="handle">
+      <thead><tr><th data-field="handle">Account</th><th data-field="verdict">Verdict</th><th data-field="confidence">Confidence</th><th data-field="evidence">Evidence</th></tr></thead>
+      <tbody data-draw="alts"></tbody>
+    </table></div>
+  </section>
+
+  <section class="ui-card" id="findings" data-embeddable>
+    <h2>Findings</h2>
+    <div class="ui-tw"><table class="ui-t" data-source="findings" data-row-key="finding">
+      <thead><tr><th data-field="topic">Topic</th><th data-field="finding">Finding</th><th data-field="evidence">Evidence</th></tr></thead>
+      <tbody data-draw="findings"></tbody>
+    </table></div>
+  </section>
+
+  <details class="ui-card" id="method">
+    <summary>How this was gathered</summary>
+    <ol class="ui-steps">
+      <li>Profiles from X for 25 accounts: Unfair's team and accounts, the people who amplify them, creators, competitors.</li>
+      <li>Tweets from monthly date-windowed X searches back to each account's creation, plus recent samples and topic searches. Each window returns at most 20, so counts are samples, not full timelines.</li>
+      <li>Tactics tagged by patterns on tweet text; where each trick started comes from public write-ups: <a href="https://ankhlabs.co/articles/kaito-yaps-infofi" target="_blank" rel="noopener">apps that paid people to post about crypto ↗</a>, <a href="https://surgence.io/blog/crypto-marketing-growth" target="_blank" rel="noopener">crypto launch guides ↗</a>, <a href="https://cluely.com/blog/virality" target="_blank" rel="noopener">Cluely's posts on going viral ↗</a>.</li>
+      <li>Ted's posts before May 2026 can't be searched. His job running marketing at a crypto startup program (2022–24) comes from <a href="https://linkedin.com/in/fdrtrm" target="_blank" rel="noopener">his LinkedIn ↗</a>.</li>
+    </ol>
+  </details>
+</div>
+
+<script>
+window.UI = {
+  ORIG: {crypto: 0, saas: 1, cluely: 2, indiehacker: 3},
+  num: (v) => { const n = +v; return isFinite(n) ? n : 0; },
+  fmt: d3.format(','),
+  short: d3.format('.3~s'),
+  link(td, url, text) {
+    if (/^https?:\/\//.test(url || '')) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = text; td.append(a); }
+    else td.textContent = text;
+  },
+  unskel(el) { el.classList.remove('dash-skeleton'); },
+  xmonth(h, m) {
+    const f = d3.utcFormat('%Y-%m-%d');
+    return 'https://x.com/search?f=live&q=' + encodeURIComponent(`from:${h} since:${f(m)} until:${f(d3.utcMonth.offset(m, 1))}`);
+  },
+  src(td, url, text) {
+    if (!/^https?:\/\//.test(url || '')) return;
+    const d = document.createElement('div'); d.className = 'ui-src'; UI.link(d, url, text || 'Source ↗'); td.append(d);
+  },
+  tip(box) {
+    let t = box.querySelector('.ui-tip');
+    if (!t) { t = document.createElement('div'); t.className = 'ui-tip'; t.hidden = true; box.append(t); }
+    return {
+      show(ev, title, lines) {
+        t.replaceChildren(); const b = document.createElement('b'); b.textContent = title; t.append(b);
+        lines.forEach((l) => { const s = document.createElement('span'); s.textContent = l; t.append(s, document.createElement('br')); });
+        t.hidden = false;
+        const r = box.getBoundingClientRect(); let x = ev.clientX - r.left + 12; const y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > box.clientWidth) x = Math.max(0, ev.clientX - r.left - t.offsetWidth - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  },
+  rows(tb, cols, data) {
+    tb.replaceChildren();
+    data.forEach((r) => {
+      const tr = document.createElement('tr');
+      cols.forEach((c) => {
+        const td = document.createElement('td');
+        if (c.cls) td.className = c.cls;
+        if (c.render) c.render(td, r); else td.textContent = r[c.f] ?? '';
+        tr.append(td);
+      });
+      tb.append(tr);
+    });
+  },
+  status(tb, st, ncol) {
+    if (st.status === 'ok') return true;
+    tb.replaceChildren();
+    if (st.status === 'error') { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = ncol; td.className = 'ui-err'; td.textContent = 'This table failed to load.'; tr.append(td); tb.append(tr); }
+    return false;
+  },
+  fail(box, s) {
+    if (s.status !== 'loading') UI.unskel(box);
+    box.querySelectorAll('svg,.ui-err').forEach((n) => n.remove());
+    if (s.status === 'error') { const p = document.createElement('p'); p.className = 'ui-err'; p.textContent = 'This chart failed to load.'; box.append(p); }
+    return s.status !== 'ok';
+  },
+};
+document.querySelectorAll('.ui-legend i[data-sw]').forEach((i) => {
+  const k = i.getAttribute('data-sw');
+  i.style.background = k === 'm' ? 'var(--cds-chart-muted)' : dash.colors[+k];
+});
+</script>
+
+<script>
+dash.calc('totals', {
+  title: 'Headline counts',
+  description: 'Tweets stored for tracked accounts, accounts profiled, tactics with a crypto origin, and playbook steps rated a strong match.',
+  inputs: ['people', 'tactics', 'playbook'],
+  fn: (people, tactics, playbook) => [{
+    tweets: d3.sum(people, (p) => +p.tweets_in_db || 0),
+    accounts: people.length,
+    crypto_tactics: tactics.filter((t) => t.origin === 'crypto').length,
+    tactics: tactics.length,
+    strong_steps: playbook.filter((p) => p.match === 'strong').length,
+  }],
+});
+
+function kpi(name, field) {
+  dash.draw(name, (el) => {
+    const s = dash.data('totals');
+    if (s.status !== 'loading') UI.unskel(el);
+    el.textContent = s.status === 'ok' && s.data[0] ? UI.fmt(s.data[0][field]) : '—';
+  });
+}
+kpi('k-tweets', 'tweets'); kpi('k-accounts', 'accounts'); kpi('k-crypto', 'crypto_tactics'); kpi('k-tactics', 'tactics'); kpi('k-strong', 'strong_steps');
+
+dash.draw('sum', (el) => {
+  const s = dash.data('totals');
+  if (s.status !== 'ok' || !s.data[0]) { el.textContent = '—'; return; }
+  const t = s.data[0];
+  el.textContent = `${t.crypto_tactics} of ${t.tactics} tricks we track came from crypto marketing.`;
+});
+
+dash.draw('playbook', (tb) => {
+  const s = dash.data('playbook');
+  if (!UI.status(tb, s, 6)) return;
+  UI.rows(tb, [
+    {f: 'step', cls: 'n'}, {f: 'stage'},
+    {render: (td, r) => { td.className = 'w'; td.textContent = r.crypto_playbook; UI.src(td, r.crypto_url, r.crypto_source + ' ↗'); }},
+    {f: 'unfair_move', cls: 'w'},
+    {render: (td, r) => { if (/^https?:\/\//.test(r.evidence_url || '')) UI.link(td, r.evidence_url, r.unfair_evidence + ' ↗'); else td.textContent = r.unfair_evidence; }},
+    {render: (td, r) => { const p = document.createElement('span'); p.className = 'ui-pill ' + (r.match || ''); p.textContent = r.match; td.append(p); }},
+  ], s.data);
+});
+</script>
+
+<script>
+dash.draw('tacchart', (box) => {
+  const s = dash.data('tactics');
+  if (UI.fail(box, s)) return;
+  const data = s.data.map((d) => ({...d, v: UI.num(d.tweets), a: UI.num(d.accounts)})).sort((a, b) => b.v - a.v);
+  const W = box.clientWidth, bh = 22, gap = 6, top = 4, H = top + data.length * (bh + gap) + 24;
+  const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', 'Horizontal bars: tweets matching each growth tactic, colored by tactic origin');
+  const lab = svg.append('g').selectAll('text').data(data).join('text').attr('x', 0).attr('y', (d, i) => top + i * (bh + gap) + bh / 2).attr('dy', '0.35em').text((d) => d.tactic);
+  let L = 0; lab.each(function () { L = Math.max(L, this.getComputedTextLength()); });
+  L = Math.min(L + 10, W * 0.5);
+  lab.each(function () { const el = d3.select(this); let t = el.text(); while (this.getComputedTextLength() > L - 10 && t.length > 4) { t = t.slice(0, -2); el.text(t + '…'); } });
+  const x = d3.scaleLinear().domain([0, d3.max(data, (d) => d.v) || 1]).nice().range([L, W - 36]);
+  const nt = Math.max(2, Math.floor((W - L) / 70));
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(nt).tickSize(-(H - 22 - top)).tickFormat('')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(nt));
+  const tp = UI.tip(box);
+  svg.append('g').selectAll('rect').data(data).join('rect')
+    .attr('x', L).attr('y', (d, i) => top + i * (bh + gap)).attr('height', bh).attr('width', (d) => Math.max(1, x(d.v) - L)).attr('rx', 3)
+    .style('fill', (d) => dash.colors[UI.ORIG[d.origin] ?? 0]);
+  svg.append('g').selectAll('text').data(data).join('text').attr('x', (d) => x(d.v) + 4).attr('y', (d, i) => top + i * (bh + gap) + bh / 2).attr('dy', '0.35em').text((d) => d.v);
+  svg.append('g').selectAll('rect').data(data).join('rect').attr('x', 0).attr('width', W).attr('y', (d, i) => top + i * (bh + gap) - gap / 2).attr('height', bh + gap).style('fill', 'transparent')
+    .attr('class', 'ui-hit')
+    .on('mousemove', (ev, d) => tp.show(ev, d.tactic, [`${d.v} tweets · ${d.a} accounts`, `Started in: ${({crypto: 'crypto marketing', saas: 'business software startups', cluely: 'Cluely', indiehacker: 'solo founders'})[d.origin] || d.origin}`, `First seen ${d.first_seen || 'n/a'}`, d.origin_notes || '', d.example_text ? 'Click to open: ' + d.example_text : '']))
+    .on('mouseleave', () => tp.hide())
+    .on('click', (ev, d) => { if (/^https?:\/\//.test(d.example_url || '')) window.open(d.example_url, '_blank', 'noopener'); });
+});
+
+dash.draw('linchart', (box) => {
+  const s = dash.data('lineage');
+  if (UI.fail(box, s)) return;
+  const keys = ['markets', 'melea', 'unfair', 'other'], names = {markets: 'Prediction markets', melea: 'melea.ai', unfair: 'Unfair / YC', other: 'Other'};
+  const col = (k) => (k === 'other' ? 'var(--cds-chart-muted)' : dash.colors[keys.indexOf(k)]);
+  const rows = s.data.map((d) => { const o = {month: d.month}; keys.forEach((k) => (o[k] = UI.num(d[k]))); return o; });
+  const W = box.clientWidth, H = 260, m = {t: 10, r: 8, b: 26, l: 30};
+  const x = d3.scaleBand().domain(rows.map((d) => d.month)).range([m.l, W - m.r]).padding(0.25);
+  const st = d3.stack().keys(keys)(rows);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d3.sum(keys, (k) => d[k])) || 1]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Stacked columns: @unfairintern sampled tweets per month split by topic, April to December 2026');
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
+  const mf = d3.utcFormat('%b'), pm = d3.utcParse('%Y-%m');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickFormat((d) => mf(pm(d))));
+  svg.append('g').selectAll('g').data(st).join('g').style('fill', (d) => col(d.key))
+    .selectAll('rect').data((d) => d).join('rect').attr('x', (d) => x(d.data.month)).attr('width', x.bandwidth())
+    .attr('y', (d) => y(d[1])).attr('height', (d) => Math.max(0, y(d[0]) - y(d[1]) - (d[1] > d[0] ? 2 : 0)));
+  const tp = UI.tip(box);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.month) - x.step() * x.padding() / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.b - m.t).style('fill', 'transparent')
+    .attr('class', 'ui-hit')
+    .on('mousemove', (ev, d) => tp.show(ev, d3.utcFormat('%B %Y')(pm(d.month)), [...keys.filter((k) => d[k]).map((k) => `${names[k]}: ${d[k]}`), 'Click to open these tweets on X']))
+    .on('mouseleave', () => tp.hide())
+    .on('click', (ev, d) => window.open(UI.xmonth('unfairintern', pm(d.month)), '_blank', 'noopener'));
+});
+</script>
+
+<script>
+window.UI.acct = 'unfairintern';
+dash.draw('acct', (sel) => {
+  const s = dash.data('monthly');
+  const hs = s.status === 'ok' ? [...new Set(s.data.map((d) => d.handle))].sort((a, b) => a.localeCompare(b)) : [];
+  sel.replaceChildren(...hs.map((h) => new Option('@' + h, h)));
+  if (hs.length && !hs.includes(UI.acct)) UI.acct = hs[0];
+  sel.value = UI.acct;
+  sel.onchange = () => { UI.acct = sel.value; dash.draw('volchart'); };
+});
+
+dash.draw('volchart', (box) => {
+  const s = dash.data('monthly');
+  if (UI.fail(box, s)) return;
+  const pm = d3.utcParse('%Y-%m');
+  const rows = s.data.filter((d) => d.handle === UI.acct).map((d) => ({m: pm(d.month), t: UI.num(d.tweets), ai: UI.num(d.ai_tweets), c: UI.num(d.crypto_tweets)})).filter((d) => d.m).sort((a, b) => a.m - b.m);
+  if (!rows.length) return;
+  const W = box.clientWidth, H = 240, mg = {t: 10, r: 34, b: 26, l: 40};
+  const x0 = d3.utcMonth.offset(rows[0].m, -1), x1 = d3.utcMonth.offset(rows[rows.length - 1].m, 1);
+  const x = d3.scaleUtc().domain([x0, x1]).range([mg.l, W - mg.r]);
+  const bw = Math.max(2, Math.min(28, (x(d3.utcMonth.offset(x0, 1)) - x(x0)) * 0.7));
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (d) => d.t) || 1]).nice().range([H - mg.b, mg.t]);
+  const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', `Columns: sampled tweets per month for @${UI.acct}, AI-topic tweets darker`);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - mg.l - mg.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(4));
+  svg.append('g').attr('transform', `translate(0,${H - mg.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 120))).tickFormat(d3.utcFormat('%b %Y')));
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.m) - bw / 2).attr('width', bw).attr('y', (d) => y(d.t)).attr('height', (d) => y(0) - y(d.t)).attr('rx', 2).style('fill', dash.colors[0]).style('opacity', 0.4);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.m) - bw / 2).attr('width', bw).attr('y', (d) => y(d.ai)).attr('height', (d) => y(0) - y(d.ai)).attr('rx', 2).style('fill', dash.colors[0]);
+  const tp = UI.tip(box);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(d.m) - Math.max(bw, 12) / 2).attr('width', Math.max(bw, 12)).attr('y', mg.t).attr('height', H - mg.b - mg.t).style('fill', 'transparent')
+    .attr('class', 'ui-hit')
+    .on('mousemove', (ev, d) => tp.show(ev, d3.utcFormat('%B %Y')(d.m), [`${d.t} tweets sampled`, `${d.ai} on AI / startups`, `${d.c} on crypto`, 'Click to open this month on X']))
+    .on('mouseleave', () => tp.hide())
+    .on('click', (ev, d) => window.open(UI.xmonth(UI.acct, d.m), '_blank', 'noopener'));
+});
+</script>
+
+<script>
+dash.draw('people', (tb) => {
+  const s = dash.data('people');
+  if (!UI.status(tb, s, 11)) return;
+  const d = [...s.data].sort((a, b) => (+b.followers || 0) - (+a.followers || 0));
+  UI.rows(tb, [
+    {render: (td, r) => UI.link(td, 'https://x.com/' + encodeURIComponent(r.handle), '@' + r.handle)},
+    {f: 'group'}, {f: 'role'},
+    {cls: 'n', render: (td, r) => (td.textContent = r.followers ? UI.fmt(+r.followers) : '')},
+    {f: 'created', cls: 'n'}, {f: 'tweets_per_day', cls: 'n'},
+    {cls: 'n', render: (td, r) => (td.textContent = r.tweets_total ? UI.fmt(+r.tweets_total) : '')},
+    {cls: 'n', render: (td, r) => UI.link(td, 'https://x.com/search?f=live&q=' + encodeURIComponent('from:' + r.handle), r.tweets_in_db)}, {f: 'first_in_db', cls: 'n'}, {f: 'ai_pct', cls: 'n'}, {f: 'crypto_pct', cls: 'n'},
+  ], d);
+});
+
+dash.draw('edges', (tb) => {
+  const s = dash.data('edges');
+  if (!UI.status(tb, s, 4)) return;
+  UI.rows(tb, [{f: 'from'}, {f: 'to'}, {f: 'kind'},
+    {cls: 'n', render: (td, r) => UI.link(td, 'https://x.com/search?f=live&q=' + encodeURIComponent(`from:${r.from} @${r.to}`), r.n)}], s.data.slice(0, 40));
+});
+
+dash.draw('first', (tb) => {
+  const s = dash.data('first_tweets');
+  if (!UI.status(tb, s, 4)) return;
+  UI.rows(tb, [{f: 'handle'}, {f: 'date', cls: 'n'}, {cls: 'w', render: (td, r) => UI.link(td, r.url, r.text)}, {f: 'likes', cls: 'n'}], s.data);
+});
+
+dash.draw('top', (tb) => {
+  const s = dash.data('top_tweets');
+  if (!UI.status(tb, s, 6)) return;
+  UI.rows(tb, [{f: 'handle'}, {f: 'date', cls: 'n'}, {cls: 'w', render: (td, r) => UI.link(td, r.url, r.text)},
+    {cls: 'n', render: (td, r) => (td.textContent = r.views ? UI.short(+r.views) : '')}, {f: 'likes', cls: 'n'}, {f: 'tactics'}], s.data);
+});
+
+UI.xq = (q) => 'https://x.com/search?f=live&q=' + encodeURIComponent(q);
+UI.KQ = {originals: ' -filter:replies -filter:nativeretweets -filter:quote', replies: ' filter:replies', reposts: ' filter:nativeretweets', quotes: ' filter:quote'};
+
+dash.draw('mixchart', (box) => {
+  const s = dash.data('interactions_summary');
+  if (UI.fail(box, s)) return;
+  const keys = ['originals', 'replies', 'reposts', 'quotes'], names = {originals: 'Original posts', replies: 'Replies', reposts: 'Reposts', quotes: 'Quote posts'};
+  const rows = s.data.map((d) => { const o = {h: d.handle, n: UI.num(d.sampled)}; keys.forEach((k) => (o[k] = UI.num(d[k]))); return o; })
+    .filter((d) => d.n > 0).sort((a, b) => (b.reposts + b.quotes) / b.n - (a.reposts + a.quotes) / a.n);
+  const W = box.clientWidth, bh = 18, gap = 6, top = 4, H = top + rows.length * (bh + gap) + 24;
+  const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', 'Stacked 100% bars: each account\'s sampled posts split into originals, replies, reposts and quote posts');
+  const lab = svg.append('g').selectAll('text').data(rows).join('text').attr('x', 0).attr('y', (d, i) => top + i * (bh + gap) + bh / 2).attr('dy', '0.35em').text((d) => '@' + d.h);
+  let L = 0; lab.each(function () { L = Math.max(L, this.getComputedTextLength()); });
+  L = Math.min(L + 10, W * 0.4);
+  lab.each(function () { const el = d3.select(this); let t = el.text(); while (this.getComputedTextLength() > L - 10 && t.length > 4) { t = t.slice(0, -2); el.text(t + '…'); } });
+  const x = d3.scaleLinear().domain([0, 1]).range([L, W - 24]);
+  svg.append('g').attr('transform', `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format('.0%')));
+  const segs = rows.flatMap((d, i) => { let c = 0; return keys.map((k, j) => { const v = d[k] / d.n; const o = {d, k, j, i, x0: c, x1: c + v}; c += v; return o; }); });
+  const tp = UI.tip(box);
+  svg.append('g').selectAll('rect').data(segs.filter((g) => g.x1 > g.x0)).join('rect')
+    .attr('x', (g) => x(g.x0)).attr('width', (g) => Math.max(1, x(g.x1) - x(g.x0) - 2)).attr('y', (g) => top + g.i * (bh + gap)).attr('height', bh).attr('rx', 2)
+    .style('fill', (g) => dash.colors[g.j]).attr('class', 'ui-hit')
+    .on('mousemove', (ev, g) => tp.show(ev, '@' + g.d.h + ' · ' + names[g.k], [`${g.d[g.k]} of ${g.d.n} sampled (${d3.format('.0%')(g.x1 - g.x0)})`, 'Click to open on X']))
+    .on('mouseleave', () => tp.hide())
+    .on('click', (ev, g) => window.open(UI.xq('from:' + g.d.h + UI.KQ[g.k]), '_blank', 'noopener'));
+});
+
+UI.handles = (td, str, q) => {
+  (str || '').split(/;\s*/).filter(Boolean).forEach((p, i) => {
+    const m = p.match(/@?([A-Za-z0-9_]+)/); if (i) td.append(document.createTextNode(', '));
+    if (!m) { td.append(document.createTextNode(p)); return; }
+    const a = document.createElement('a'); a.href = UI.xq(q(m[1])); a.target = '_blank'; a.rel = 'noopener'; a.textContent = p; td.append(a);
+  });
+};
+
+dash.draw('intertargets', (tb) => {
+  const s = dash.data('interactions_summary');
+  if (!UI.status(tb, s, 8)) return;
+  const d = s.data.filter((r) => +r.sampled > 0).sort((a, b) => +b.sampled - +a.sampled);
+  UI.rows(tb, [
+    {render: (td, r) => UI.link(td, 'https://x.com/' + encodeURIComponent(r.handle), '@' + r.handle)},
+    {f: 'sampled', cls: 'n'},
+    {render: (td, r) => UI.handles(td, r.top_reply_targets, (t) => `from:${r.handle} to:${t}`)},
+    {render: (td, r) => UI.handles(td, r.top_repost_sources, (t) => `from:${r.handle} filter:nativeretweets @${t}`)},
+    {render: (td, r) => UI.handles(td, r.top_quote_sources, (t) => `from:${r.handle} filter:quote ${t}`)},
+    {render: (td, r) => UI.handles(td, r.top_inbound_repliers, (t) => `from:${t} to:${r.handle}`)},
+    {render: (td, r) => UI.handles(td, r.top_inbound_quoters, (t) => `from:${t} filter:quote ${r.handle}`)},
+    {f: 'inbound_pct_positive', cls: 'n'},
+  ], d);
+});
+
+dash.draw('pod', (tb) => {
+  const s = dash.data('pod_repliers');
+  if (!UI.status(tb, s, 5)) return;
+  UI.rows(tb, [
+    {render: (td, r) => UI.link(td, 'https://x.com/' + encodeURIComponent(r.handle), '@' + r.handle)},
+    {f: 'n_tracked_accounts_engaged', cls: 'n'}, {f: 'n_interactions', cls: 'n'},
+    {cls: 'n', render: (td, r) => (td.textContent = r.followers ? UI.fmt(+r.followers) : '')},
+    {render: (td, r) => UI.handles(td, r.engages, (t) => `from:${r.handle} @${t}`)},
+  ], s.data);
+});
+
+UI.sacct = 'notmiramurati';
+dash.draw('sacct', (sel) => {
+  const s = dash.data('interaction_samples');
+  const hs = s.status === 'ok' ? [...new Set(s.data.map((d) => d.account))].sort((a, b) => a.localeCompare(b)) : [];
+  sel.replaceChildren(...hs.map((h) => new Option('@' + h, h)));
+  if (hs.length && !hs.includes(UI.sacct)) UI.sacct = hs[0];
+  sel.value = UI.sacct;
+  sel.onchange = () => { UI.sacct = sel.value; dash.draw('samples'); };
+});
+
+dash.draw('samples', (tb) => {
+  const s = dash.data('interaction_samples');
+  if (!UI.status(tb, s, 6)) return;
+  const d = s.data.filter((r) => r.account === UI.sacct).sort((a, b) => (+b.likes || 0) - (+a.likes || 0));
+  UI.rows(tb, [{f: 'direction'}, {f: 'kind'}, {f: 'from'}, {f: 'to'}, {cls: 'w', render: (td, r) => UI.link(td, r.url, r.text)}, {f: 'likes', cls: 'n'}], d);
+});
+
+dash.draw('alts', (tb) => {
+  const s = dash.data('alt_candidates');
+  if (!UI.status(tb, s, 4)) return;
+  const rank = {high: 0, medium: 1, low: 2};
+  const d = [...s.data].sort((a, b) => (/ruled out/i.test(a.verdict) - /ruled out/i.test(b.verdict)) || ((rank[a.confidence] ?? 3) - (rank[b.confidence] ?? 3)));
+  UI.rows(tb, [
+    {render: (td, r) => UI.link(td, r.url, /^[A-Za-z0-9_]+$/.test(r.handle) ? '@' + r.handle : r.handle)},
+    {f: 'verdict'},
+    {render: (td, r) => { const p = document.createElement('span'); p.className = 'ui-pill ' + (r.confidence === 'high' ? 'strong' : r.confidence === 'medium' ? 'medium' : ''); p.textContent = r.confidence; td.append(p); }},
+    {f: 'evidence', cls: 'w'},
+  ], d);
+});
+
+dash.draw('findings', (tb) => {
+  const s = dash.data('findings');
+  if (!UI.status(tb, s, 3)) return;
+  UI.rows(tb, [{f: 'topic'}, {f: 'finding', cls: 'w'},
+    {render: (td, r) => { if (/^https?:\/\//.test(r.source_url || '')) UI.link(td, r.source_url, (r.evidence || 'Source') + ' ↗'); else td.textContent = r.evidence; }}], s.data);
+});
+</script>
+
+<script>
+UI.vsel = null;
+UI.VPOS = {'100': [150, 125], '010': [370, 125], '001': [260, 318], '110': [260, 112], '101': [196, 228], '011': [324, 228], '111': [260, 180]};
+UI.VC = [{k: 'ted', x: 205, y: 150, h: 'notmiramurati', lab: 'Ted', lx: 120, ly: 22}, {k: 'intern', x: 315, y: 150, h: 'unfairintern', lab: '@unfairintern', lx: 400, ly: 22}, {k: 'team', x: 260, y: 245, h: '', lab: 'Rest of team', lx: 260, ly: 392}];
+
+dash.draw('vennchart', (box) => {
+  const s = dash.data('venn');
+  if (UI.fail(box, s)) return;
+  const rows = s.data.map((d) => ({...d, key: `${+d.ted}${+d.intern}${+d.team}`, n: UI.num(d.accounts)}));
+  if (!UI.vsel) UI.vsel = (rows.find((r) => r.key === '111') || rows[0] || {}).key;
+  const tot = (k) => d3.sum(rows.filter((r) => +r[k]), (r) => r.n);
+  const svg = d3.select(box).append('svg').attr('viewBox', '0 0 520 400').attr('role', 'img')
+    .attr('aria-label', `Three overlapping circles: outside accounts engaging with Ted (${tot('ted')}), @unfairintern (${tot('intern')}) and the rest of the team (${tot('team')})`);
+  UI.VC.forEach((c, i) => {
+    svg.append('circle').attr('cx', c.x).attr('cy', c.y).attr('r', 125).style('fill', dash.colors[i]).style('fill-opacity', 0.16).style('stroke', dash.colors[i]).style('stroke-width', 2);
+    const t = svg.append('text').attr('x', c.lx).attr('y', c.ly).attr('text-anchor', 'middle').style('font-weight', 600).text(`${c.lab} · ${UI.fmt(tot(c.k))}`);
+    if (c.h) t.attr('class', 'ui-hit').on('click', () => window.open('https://x.com/' + c.h, '_blank', 'noopener'));
+  });
+  const tp = UI.tip(box);
+  const g = svg.append('g').selectAll('g').data(rows.filter((r) => UI.VPOS[r.key])).join('g')
+    .attr('transform', (r) => `translate(${UI.VPOS[r.key]})`).attr('class', 'ui-hit')
+    .on('mousemove', (ev, r) => tp.show(ev, r.region, [`${UI.fmt(r.n)} accounts`, `${UI.fmt(UI.num(r.interactions))} interactions`, 'Tap to list them']))
+    .on('mouseleave', () => tp.hide())
+    .on('click', (ev, r) => { UI.vsel = r.key; dash.draw('vennchart'); dash.draw('vennlist'); });
+  g.append('circle').attr('r', (r) => 16 + Math.sqrt(r.n) * 0.6).style('fill', 'var(--color-panel)').style('stroke', (r) => (r.key === UI.vsel ? 'var(--color-fg)' : 'var(--color-border-line)')).style('stroke-width', (r) => (r.key === UI.vsel ? 2.5 : 1));
+  g.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').style('fill', 'var(--color-fg)').style('font-weight', 600).text((r) => UI.fmt(r.n));
+});
+
+dash.draw('vennlist', (tb) => {
+  const s = dash.data('venn');
+  if (!UI.status(tb, s, 1)) return;
+  const r = s.data.find((d) => `${+d.ted}${+d.intern}${+d.team}` === UI.vsel) || s.data[0];
+  tb.replaceChildren();
+  if (!r) return;
+  const hd = document.createElement('tr'), hc = document.createElement('td'); hc.style.fontWeight = 600; hc.textContent = `${r.region}: ${UI.fmt(+r.accounts)} accounts, top ${Math.min(12, +r.accounts)} shown`; hd.append(hc); tb.append(hd);
+  const tr = document.createElement('tr'), td = document.createElement('td');
+  UI.handles(td, r.top, (h) => `from:${h} OR to:${h}`);
+  td.querySelectorAll('a').forEach((a) => { const m = a.textContent.match(/^([A-Za-z0-9_]+)/); if (m) { a.href = 'https://x.com/' + m[1]; a.textContent = '@' + a.textContent; } });
+  tr.append(td); tb.append(tr);
+});
+
+UI.PG = ['Unfair team', 'Inner ring (boost each other)', 'Paid / featured creators', 'Rivals', 'Outside accounts talking to the team'];
+dash.draw('packlegend', (ul) => {
+  ul.replaceChildren(...UI.PG.map((g, i) => { const li = document.createElement('li'), sw = document.createElement('i'); sw.style.background = i === 4 ? 'var(--cds-chart-muted)' : dash.colors[i]; li.append(sw, g); return li; }));
+});
+
+dash.draw('packchart', (box) => {
+  const s = dash.data('circles');
+  if (UI.fail(box, s)) return;
+  const W = Math.max(300, box.clientWidth), H = Math.min(520, Math.max(360, W * 0.9));
+  const groups = d3.groups(s.data, (d) => d.group).map(([name, kids]) => ({name, children: kids.map((d) => ({...d, value: Math.max(1, UI.num(d.interactions))}))}));
+  const root = d3.pack().size([W, H]).padding((d) => (d.depth === 0 ? 10 : 3))(d3.hierarchy({name: 'all', children: groups}).sum((d) => d.value || 0).sort((a, b) => b.value - a.value));
+  const col = (name) => { const i = UI.PG.indexOf(name); return i === 4 || i < 0 ? 'var(--cds-chart-muted)' : dash.colors[i]; };
+  const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', 'Circle packing: accounts grouped into Unfair team, inner ring, creators, rivals and outside accounts, sized by interactions');
+  const tp = UI.tip(box);
+  svg.append('g').selectAll('circle').data(root.children).join('circle').attr('cx', (d) => d.x).attr('cy', (d) => d.y).attr('r', (d) => d.r)
+    .style('fill', (d) => col(d.data.name)).style('fill-opacity', 0.08).style('stroke', (d) => col(d.data.name)).style('stroke-width', 1.5);
+  const leaves = svg.append('g').selectAll('g').data(root.leaves()).join('g').attr('transform', (d) => `translate(${d.x},${d.y})`).attr('class', 'ui-hit')
+    .on('mousemove', (ev, d) => tp.show(ev, '@' + d.data.handle, [d.data.role, `${UI.fmt(d.value)} interactions`, d.data.followers && +d.data.followers ? `${UI.short(+d.data.followers)} followers` : '', d.parent.data.name, 'Tap to open on X']))
+    .on('mouseleave', () => tp.hide())
+    .on('click', (ev, d) => window.open('https://x.com/' + encodeURIComponent(d.data.handle), '_blank', 'noopener'));
+  leaves.append('circle').attr('r', (d) => Math.max(2, d.r - 1)).style('fill', (d) => col(d.parent.data.name)).style('fill-opacity', 0.85).style('stroke', 'var(--color-panel)').style('stroke-width', 1);
+  leaves.filter((d) => d.r > 22).append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').style('fill', '#fff').style('font-size', '11px').text((d) => { const t = '@' + d.data.handle; const max = Math.floor(d.r / 3.4); return t.length > max ? t.slice(0, max - 1) + '…' : t; });
+});
+</script>
+
+<footer class="foot">Research by public X data, collected Dec 2026. All data on this site: <a href="index.html#data">download</a>.</footer>
+</div>
+</body>
+</html>

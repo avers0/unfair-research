@@ -1,0 +1,37 @@
+:root{
+  --font-anthropic-sans: system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-anthropic-serif: Georgia,"Iowan Old Style","Times New Roman",serif;
+  --color-bg:#f9f9f9; --color-panel:#ffffff; --color-fg:#191919; --color-fg-muted:#666666;
+  --color-border-line:#e3e3e3; --color-ok:#006c10; --color-warn:#b06f00; --color-bad:#dc3c3d;
+  --cds-text-secondary:#666666; --cds-surface-popover:#ffffff; --cds-border:#d6d6d6;
+  --cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
+  --cds-chart-axis:#c2c2c2; --cds-chart-grid:#e7e7e7; --cds-chart-muted:#a8a8a8;
+  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:16px; --cds-gap-xl:28px;
+  --cds-pad-xs:4px; --cds-pad-sm:6px; --cds-pad-md:10px; --cds-pad-lg:18px;
+  --cds-radius:8px;
+  --cds-font-size-title:30px; --cds-font-size-heading:17px; --cds-font-size-body:15px; --cds-font-size-caption:12.5px;
+  --cds-font-weight-medium:600;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --color-bg:#0b0b0b; --color-panel:#191919; --color-fg:#efefef; --color-fg-muted:#9c9c9c;
+    --color-border-line:#303030; --color-ok:#53c556; --color-warn:#fbb315; --color-bad:#eb6263;
+    --cds-text-secondary:#9c9c9c; --cds-surface-popover:#222; --cds-border:#3a3a3a;
+    --cds-shadow-popover:0 4px 16px rgba(0,0,0,.5);
+    --cds-chart-axis:#474747; --cds-chart-grid:#303030; --cds-chart-muted:#6b6b6b;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body)}
+.page{max-width:1240px;margin:0 auto;padding:20px 20px 60px}
+.topnav{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:var(--cds-font-size-caption);margin-bottom:20px;color:var(--color-fg-muted)}
+.topnav a{color:var(--color-fg)}
+.topnav .here{font-weight:600}
+a{color:inherit}
+summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.dash-skeleton{position:relative;min-height:120px;background:linear-gradient(90deg,transparent,rgba(127,127,127,.08),transparent) 0 0/200% 100%;animation:dsk 1.4s linear infinite;border-radius:var(--cds-radius)}
+span.dash-skeleton{min-height:0}
+@keyframes dsk{to{background-position:-200% 0}}
+.dash-select{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:3px 8px}
+.foot{margin-top:40px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}

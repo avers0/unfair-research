@@ -1,0 +1,44 @@
+from_industry,to_industry,interactions
+Indie hackers & SaaS,Crypto & prediction markets,17
+Indie hackers & SaaS,Other / unclear,1649
+Indie hackers & SaaS,AI & dev tools,302
+Indie hackers & SaaS,Marketing & growth,135
+Indie hackers & SaaS,Indie hackers & SaaS,134
+Other / unclear,Indie hackers & SaaS,290
+Marketing & growth,Indie hackers & SaaS,54
+AI & dev tools,Indie hackers & SaaS,60
+Crypto & prediction markets,Indie hackers & SaaS,5
+AI content creators,Other / unclear,194
+AI content creators,AI content creators,13
+AI content creators,AI & dev tools,60
+AI content creators,Indie hackers & SaaS,7
+AI content creators,Unfair,17
+Other / unclear,AI content creators,85
+Crypto & prediction markets,AI content creators,1
+AI & dev tools,AI content creators,11
+Marketing & growth,Other / unclear,427
+Marketing & growth,AI & dev tools,60
+Marketing & growth,Crypto & prediction markets,3
+Marketing & growth,Unfair,13
+Marketing & growth,Marketing & growth,21
+Other / unclear,Marketing & growth,108
+AI & dev tools,Marketing & growth,61
+Crypto & prediction markets,Marketing & growth,1
+AI content creators,Marketing & growth,20
+Indie hackers & SaaS,Unfair,31
+Indie hackers & SaaS,AI content creators,8
+AI & dev tools,Other / unclear,777
+AI & dev tools,Crypto & prediction markets,19
+AI & dev tools,AI & dev tools,164
+AI & dev tools,Unfair,32
+Other / unclear,AI & dev tools,159
+Unfair,AI & dev tools,1954
+Unfair,Other / unclear,1645
+Unfair,Marketing & growth,607
+Unfair,Indie hackers & SaaS,391
+Unfair,Crypto & prediction markets,39
+Unfair,AI content creators,40
+Unfair,Unfair,202
+Other / unclear,Unfair,123
+Crypto & prediction markets,Unfair,8
+Marketing & growth,AI content creators,2

@@ -1,0 +1,12 @@
+handle,verdict,confidence,evidence,url
+Icy_N99,Kylon/Treg team-side account (not Ted),medium,"2013 acct, 24 followers, empty bio, Ted follows it; posts ""we"" launch copy for @kylon_ai + @treg_ai (""$600K+ paid out"", ""We trusted Kylon with our own supplier payments""). Same product cluster Ted amplifies.",https://x.com/Icy_N99
+treg_ai,Brand TL Ted amplifies most (likely client),high,"Ted mentions @treg_ai 74x in 1,814 indexed tweets vs @unfairdotso 14x; RTs every Treg API launch; ""i plan to onboard 1,000 creators to unfair... @treg_ai""; Treg bio: OpenRouter for tools, 19.8K followers, created 2026-08.",https://x.com/treg_ai
+kylon_ai,Sister brand of Treg (likely client),medium,"Ted follows; Icy_N99 tags @kylon_ai + @treg_ai together; Kylon replies in FR/JP: run by a team, not Ted alone.",https://x.com/kylon_ai
+unfairintern,Unfair mascot TL (known),high,"Bio ""Main account - @unfairdotso""; RTs Ted. Ted does NOT follow it.",https://x.com/unfairintern
+unfairdotso,Unfair brand TL (known),high,2 posts total; Ted is real voice of brand.,https://x.com/unfairdotso
+KathleenRodeco,Unfair staff (voice agent lead),high,"Bio ""voice agent lead @unfairdotso""; 8 of last 20 posts are RTs of Ted. Booster, not alt.",https://x.com/KathleenRodeco
+StephenAbbbTo,Unfair staff (BD),high,"Name ""Stephen unfair.so""; mutual follow.",https://x.com/StephenAbbbTo
+Heretic_wtf,Ruled out,low,"""Burn the playbook"" bio + created 2024-10, but timeline = US billboard ad agency (heretic.wtf).",https://x.com/Heretic_wtf
+alexx_roi,Ruled out,low,"1 follower, 1 post (YouTube nostalgia). No Ted/Unfair signal.",https://x.com/alexx_roi
+gerund_os / DeevsDeevs / karp_e_ / fusioneery / oleg__smirnov / Igralino,White Circle staff cluster,low,"Tiny accounts all RT @whitecircle (Ted mentions whitecircle 24x). Client team, not alts.",https://x.com/whitecircle
+"Russian/HSE ties: irene_chvshv, Maslennikova_Y",Background network,low,HSE/Yandex + RU PR: matches Ted HSE journalism past. 0 posts indexed for Maslennikova_Y.,https://x.com/irene_chvshv

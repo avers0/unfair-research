@@ -1,0 +1,13 @@
+id,name,description,origin,origin_notes,first_seen,examples
+raid,Timed creator raid,Many creators post in the same window; reminders at 12h/6h/1h/5min.,crypto,"Crypto KOL 'raid' playbook (TGE/mint day): shill groups, Telegram raid bots, synchronized posting to game the algorithm.",1358853736,
+paid_kol,Paid creator posts (KOL),Pay creators per post / per view; payouts dashboard.,crypto,"KOL agencies in crypto (paid shills, CPM deals); Unfair surfaced payouts publicly.",1548858458,
+microsite,Viral microsite / stunt tool,"Free one-off sites (myaccworth, grandpublicoffering, Altman texts, algo.xxx).",saas,HubSpot Grader / Spotify Wrapped free-tool + shareable card lineage; also Marc Lou microproducts.,1359711026,
+build_public,Revenue build-in-public,"MRR screenshots, $X in 48h, monthly revenue posts.",indiehacker,Marc Lou / levelsio / indie hacker MRR posting.,1358342963,
+ragebait,Controversy / rage bait,"Provocative claims, rejection posts, 'reverse-engineer us' bait.",cluely,Cluely/Roy Lee founder-as-media; also crypto CT drama-farming.,1404577356,
+reply_farm,Bulk templated replies / reply guy,Mass replies under big accounts and YC launches; congrats-then-pitch.,crypto,CT reply farming + engagement pods ('gm' culture); also growth-hacker cold DM.,1501255625,
+yc_target,YC batch targeting,"Analyse YC batch, pitch founders at Demo Day / launch.",saas,Startup-ecosystem ABM; YC launch cycles.,1345505799,
+engage_bait,Comment-to-get / engagement bait,"'Reply X and I'll DM', giveaways, comment-gated links.",crypto,"Crypto giveaway/airdrop 'like+RT+follow' mechanics, later LinkedIn/X growth bros.",1469184863,
+persona,Persona / meme account,"Parody-name founder account, mascot intern, meme voice.",crypto,CT anon/pfp persona culture; mascot accounts.,1346235110,
+referral,Two-sided referral,"Creator gets cash, brand gets discount.",saas,Dropbox/PayPal two-sided referral; crypto referral airdrops.,1627901774,
+paid_post_market,Paid posts at public price list,"Brands buy individual creator posts ($20 quotes, Ted $349); escrow until live; 0% creator fee.",crypto,"Direct successor to Kaito Yaps / InfoFi pay-to-post economy, which X banned 15 Jan 2026. Unfair relaunches it B2B, curated, with escrow (like Kaito Studio pivot).",1548858458,
+scorecard,Personal scorecard / share card,"Tool shows you a personal number (account worth, YC odds), you share the card.",crypto,Surgence calls the scorecard 'the most replicated viral mechanic in Web3' (ETHGas Gas ID 920K members). Unfair's myaccworth microsite = same pattern; also HubSpot Grader / Spotify Wrapped in SaaS.,1359711026,

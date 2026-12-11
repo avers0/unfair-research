@@ -1,0 +1,17 @@
+id,topic,finding,evidence
+1,timeline,"Jul 1 YC analysis; Aug 20 launch 272K views, $12K MRR in 48h.",Unfair/Ted posts
+2,revenue,"Revenue Aug $27.5K, Sep $186K, Oct $381K.",Ted revenue posts
+3,pricing,"Pricing $1,990/mo + 20% fee (was $250).",unfair.so
+4,payouts,"$431,834 paid to 410 creators.",unfair.so/payouts
+5,stunts,"myaccworth 250K views, Altman texts 135K, grandpublicoffering 72K.",X views
+6,origin,Timed raid reminders (12h/6h/1h/5min) mirror crypto KOL raid ops; Ted's prior role was CMO of a Web3 company (HUMANS).,creator DMs/posts + Ted bio
+7,clients,"Biggest launches: Pancake 5.8M, treg 7.78M across 20, White Circle 2.3M, Memelord 880K.",view counts
+8,origin,"Ted (Fedor Tormosov) was cofounder and CMO of HUMANS, a Web3 founder accelerator, 2022-2024 (LinkedIn fdrtrm + tormosov; CB Insights; Work-to-Earn podcast). Unfair is his second founder-facing network product.",linkedin.com/in/fdrtrm; cbinsights.com/company/humans-5/people; podbay.fm/p/work-to-earn
+9,origin,"Unfair is InfoFi rebuilt for B2B. Kaito Yaps paid ~157K crypto posters until X banned pay-to-post apps on 15 Jan 2026. Seven months later Unfair launched paid creator posts 'from $20', 0% creator fee, escrow, with copy aimed at those posters: 'Real companies with budgets, not another DM about a token launch'.",ankhlabs.co/articles/kaito-yaps-infofi; creators.unfair.so
+10,origin,"Ted's own audience on unfair.so lists 109+ crypto creators among 3,209 verified followers analysed, next to 211 founders and 147 AI founders: the crypto crowd still follows him.",unfair.so/@notmiramurati
+11,origin,"Unfair's launch mechanics map 1:1 to crypto KOL agency playbooks: pre-launch ramp, synchronized creator waves on launch day, 3-account setup (silent brand account with 2 tweets + founder accounts + persona/intern account), and the scorecard share-card mechanic (myaccworth).",surgence.io/blog/crypto-marketing-growth; icoda.io cases; DB profiles
+12,history,"@notmiramurati (created Nov 2024, name parodies OpenAI's Mira Murati) has no searchable tweets before ~May 2026 even though the profile shows ~9.9K posts: early history was deleted or the account was repurposed before the Unfair run-up.",twitter.search from:notmiramurati until:2026-05-01 = 0 on giraffe+axolotl; until:2026-07-01 = 20
+13,ring,"alohaproxy (28K posts in 9 months) and itzs_julien (31K in 10 months) post at ~100/day, the reply-farm volume that X's 2026 crackdown targeted.",crawl4ai /x/profile
+14,lineage,"@unfairintern (created 2026-04-16) began as a Polymarket/Kalshi odds-and-wallet-PnL reply bot (Apr 2026), then reply-hijacked big accounts (@karpathy, @elonmusk, @brian_armstrong, @Polymarket) pushing yesno_pm and trymelea/melea.ai links (May-Jun), then became Unfair's mascot from Jul 2026.","research.db: unfairintern tweets 2026-04..12; yesno in 3 tweets, melea in 8, all unfairintern"
+15,lineage,"Same account bragged '313 followers ... mostly from writing posts with Melea. Aiming for 1k in Jul' on 2026-07-01, ten days before its first Unfair post. Audience was grown on another product, then repointed.",unfairintern tweet 2026-07-01; first @unfairdotso tag 2026-07-11
+16,lineage,"Both handles the account shilled, @yesno_pm and @trymelea, no longer exist on X (deleted or renamed), so the pre-Unfair trail is only visible through @unfairintern's own replies.",crawl4ai /x/profile: 'no user named @yesno_pm' / '@trymelea' (2026-12-11)
