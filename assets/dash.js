@@ -40,7 +40,7 @@
   function redrawAll() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; draws.forEach((_, n) => run(n)); });
+    setTimeout(() => { queued = false; draws.forEach((_, n) => run(n)); }, 0);
   }
   window.dash = {
     colors,
